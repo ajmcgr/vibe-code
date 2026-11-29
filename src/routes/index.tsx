@@ -304,7 +304,7 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
       <div ref={barRef} className="gradient-accent fixed inset-x-0 top-0 z-50 h-1 origin-left transition-transform duration-150" style={{ transform: "scaleX(1)" }} />
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <header className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
         <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
             <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
@@ -315,7 +315,7 @@ function Index() {
             <DownloadButton size={scrolled ? "xs" : "sm"} />
           </span>
         </div>
-        <details className="mobile-chapters relative border-t border-border lg:hidden">
+        <details className={`mobile-chapters relative border-t lg:hidden ${scrolled ? "border-border" : "border-transparent"}`}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-header-secondary">
             <List className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">{CHAPTERS.find(([id]) => id === active)?.[1] ?? "Contents"}</span>

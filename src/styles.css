@@ -68,8 +68,9 @@
 
 :root {
   --radius: 0.75rem;
-  /* Single corner radius for every button, matched to the reference design. */
-  --radius-button: 0.5rem;
+  /* Single corner radius for every button and input: 25% of element height,
+     calibrated against the reference newsletter field/button. */
+  --radius-button: 0.6875rem;
   --background: oklch(1 0 0);
   --surface: oklch(0.985 0 0);
   /* Body text color requested by the user: #555555. */

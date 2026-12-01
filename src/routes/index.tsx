@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ExpandedPlaybook } from "@/components/ExpandedPlaybook";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { Button } from "@/components/ui/button";
@@ -292,27 +292,27 @@ function useActive() {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    // The hero must reserve the header's real unscrolled height, otherwise the
-    // above-fold content centres inside a box taller than the visible area and
-    // ends up sitting low. The header animates its shrink on scroll, so the
-    // reading is debounced until the transition settles, and it is only taken
-    // while at the top so the shrunk state never resizes the hero.
-    const header = headerRef.current;
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    const read = () => {
-      if (document.documentElement.scrollTop < 80) setHeaderH(header?.getBoundingClientRect().height ?? 0);
-    };
-    const measure = () => {
-      clearTimeout(settle);
-      settle = setTimeout(read, 400);
-    };
-    read();
-    const ro = new ResizeObserver(measure);
-    if (header) ro.observe(header);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
-      clearTimeout(settle);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const read = () => {
+      if (document.documentElement.scrollTop >= 30) return;
+      // Do not sample the intermediate sizes during the scroll animation.
+      if (header.getAnimations({ subtree: true }).some((animation) => animation.playState === "running")) return;
+      setHeaderH(header.getBoundingClientRect().height);
+    };
+    // Measure before the hydrated page paints, not on a delayed timer.
+    if (document.documentElement.scrollTop < 30) setHeaderH(header.getBoundingClientRect().height);
+    const ro = new ResizeObserver(read);
+    ro.observe(header);
+    header.addEventListener("transitionend", read);
+    return () => {
+      header.removeEventListener("transitionend", read);
       ro.disconnect();
     };
   }, []);
@@ -367,7 +367,7 @@ function Index() {
 
       <main id="top">
         <section
-          className="flex min-h-[calc(100svh-var(--hero-header-h,7rem))] items-center bg-background px-5 py-6 sm:py-8"
+          className="book-hero flex items-center bg-background px-5 py-6 sm:py-8"
           style={headerH ? ({ "--hero-header-h": `${headerH}px` } as CSSProperties) : undefined}
         >
           <div className="mx-auto my-auto max-w-[720px]">

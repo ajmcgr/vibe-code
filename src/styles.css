@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
+
 /*
  * Design system definition.
  *
@@ -189,6 +197,13 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters summary::-webkit-details-marker { display: none; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
+/* Reserve the opening header before hydration, avoiding a first-paint jump.
+   The pre-paint measurement handles widths where the header controls wrap. */
+.book-hero { --hero-header-h: 150px; min-height: calc(100svh - var(--hero-header-h)); }
+@media (min-width: 640px) { .book-hero { --hero-header-h: 166px; } }
+@media (min-width: 768px) { .book-hero { --hero-header-h: 306px; } }
+@media (min-width: 900px) { .book-hero { --hero-header-h: 214px; } }
+@media (min-width: 1024px) { .book-hero { --hero-header-h: 169px; } }
 @media (max-width: 639px) {
   .book-content { font-size: 16px; overflow-wrap: anywhere; }
   .book-content pre { padding: 1rem; }

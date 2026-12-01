@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ExpandedPlaybook } from "@/components/ExpandedPlaybook";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { Button } from "@/components/ui/button";
@@ -266,7 +266,9 @@ function NewsletterForm({ popup = false }: { popup?: boolean }) {
 function useActive() {
   const [active, setActive] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
+  const [headerH, setHeaderH] = useState(0);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -290,21 +292,40 @@ function useActive() {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    // The hero must reserve the header's real unscrolled height, otherwise the
+    // above-fold content centres inside a box taller than the visible area and
+    // ends up sitting low. The header animates its shrink on scroll, so the
+    // reading is debounced until the transition settles, and it is only taken
+    // while at the top so the shrunk state never resizes the hero.
+    const header = headerRef.current;
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const read = () => {
+      if (document.documentElement.scrollTop < 80) setHeaderH(header?.getBoundingClientRect().height ?? 0);
+    };
+    const measure = () => {
+      clearTimeout(settle);
+      settle = setTimeout(read, 400);
+    };
+    read();
+    const ro = new ResizeObserver(measure);
+    if (header) ro.observe(header);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      clearTimeout(settle);
+      ro.disconnect();
     };
   }, []);
-  return { active, scrolled, barRef };
+  return { active, scrolled, barRef, headerRef, headerH };
 }
 
 function Index() {
-  const { active, scrolled, barRef } = useActive();
+  const { active, scrolled, barRef, headerRef, headerH } = useActive();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
       <div ref={barRef} className="gradient-accent fixed inset-x-0 top-0 z-50 h-1 origin-left transition-transform duration-150" style={{ transform: "scaleX(1)" }} />
-      <header className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
+      <header ref={headerRef} className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
         <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
             <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
@@ -345,7 +366,10 @@ function Index() {
       </nav>
 
       <main id="top">
-        <section className="flex min-h-[calc(100svh-7rem)] items-center bg-background px-5 py-16 sm:min-h-[calc(100svh-8rem)] sm:py-24">
+        <section
+          className="flex min-h-[calc(100svh-var(--hero-header-h,7rem))] items-center bg-background px-5 py-6 sm:py-8"
+          style={headerH ? ({ "--hero-header-h": `${headerH}px` } as CSSProperties) : undefined}
+        >
           <div className="mx-auto my-auto max-w-[720px]">
             <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>

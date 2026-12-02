@@ -199,8 +199,20 @@ section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
 /* Reserve the opening header at each width where its controls wrap.
    Fixed values prevent a stale measurement from pushing the hero below center. */
-.book-hero { --hero-header-h: 150px; min-height: calc(100svh - var(--hero-header-h)); }
-@media (min-width: 640px) { .book-hero { --hero-header-h: 166px; } }
+.book-hero {
+  --hero-header-h: 150px;
+  min-height: calc(100svh - var(--hero-header-h));
+  /* Optical centering: lift the title-led group without changing section height. */
+  padding-top: 0.75rem;
+  padding-bottom: 2.25rem;
+}
+@media (min-width: 640px) {
+  .book-hero {
+    --hero-header-h: 166px;
+    padding-top: 0.5rem;
+    padding-bottom: 3.5rem;
+  }
+}
 @media (min-width: 768px) { .book-hero { --hero-header-h: 306px; } }
 @media (min-width: 900px) { .book-hero { --hero-header-h: 214px; } }
 @media (min-width: 1024px) { .book-hero { --hero-header-h: 169px; } }

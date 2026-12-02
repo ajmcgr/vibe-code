@@ -392,7 +392,7 @@ function Index() {
         )} />
 
         <section id="about" className="border-t border-border bg-background px-5 py-20 md:py-28">
-          <div className="mx-auto flex max-w-[720px] flex-col gap-8 sm:flex-row sm:items-center">
+          <div className="mx-auto flex max-w-[720px] flex-col gap-6">
             <img src={alex.url} alt="Portrait of Alex MacGregor" loading="lazy" className="h-32 w-32 shrink-0 border border-border object-cover" />
             <div className="min-w-0">
             <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">AUTHOR</div>

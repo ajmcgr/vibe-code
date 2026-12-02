@@ -182,12 +182,31 @@ function ShareIcons({ url, text, label = "Share this phase" }: { url: string; te
   );
 }
 
-function DownloadButton({ size = "md", tone = "primary" }: { size?: "xs" | "sm" | "md"; tone?: "primary" | "header" }) {
+function trackPdfDownload(location: "header" | "hero") {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: "pdf_download",
+    file_name: "Vibe Coding Apps: From Idea to Launch and Beyond.pdf",
+    file_extension: "pdf",
+    download_location: location,
+  });
+}
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+  }
+}
+
+function DownloadButton({ size = "md", tone = "primary", location }: { size?: "xs" | "sm" | "md"; tone?: "primary" | "header"; location: "header" | "hero" }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-2 sm:gap-3">
       <a
         href={PDF}
         download="Vibe Coding Apps: From Idea to Launch and Beyond.pdf"
+        data-umami-event="PDF Download"
+        data-umami-event-location={location}
+        onClick={() => trackPdfDownload(location)}
         className={`inline-flex items-center whitespace-nowrap rounded-button font-medium transition-all duration-300 hover:opacity-85 ${tone === "header" ? "bg-header-secondary text-primary-foreground" : "bg-primary text-primary-foreground"} ${size === "xs" ? "min-h-8 px-2.5 py-1 text-[11px] sm:min-h-9 sm:px-3 sm:text-xs" : size === "sm" ? "min-h-11 px-3 py-2 text-xs sm:px-4 sm:py-1.5 sm:text-sm" : "min-h-11 px-6 py-3 text-base"}`}
       >
         Download PDF
@@ -312,7 +331,7 @@ function Index() {
           </div>
           <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
             <span className="hidden text-xs text-muted-foreground sm:block">Downloaded by <strong className="font-semibold text-foreground">900+ founders</strong></span>
-            <DownloadButton size={scrolled ? "xs" : "sm"} />
+            <DownloadButton size={scrolled ? "xs" : "sm"} location="header" />
           </span>
         </div>
         <details className={`mobile-chapters relative border-t lg:hidden ${scrolled ? "border-border" : "border-transparent"}`}>
@@ -353,7 +372,7 @@ function Index() {
             <PhaseTimeline />
             <div className="mt-10 flex flex-wrap items-start gap-4">
               <div className="flex flex-col items-center gap-5">
-                <DownloadButton />
+                <DownloadButton location="hero" />
                 <p className="text-xs text-muted-foreground">Downloaded by <strong className="font-semibold text-foreground">900+ founders</strong></p>
               </div>
               <a href="#how-to-use" className="inline-flex items-center rounded-button border border-border px-6 py-3 font-medium transition-colors hover:bg-accent">

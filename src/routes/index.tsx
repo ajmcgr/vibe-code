@@ -408,7 +408,7 @@ function Index() {
                 <li key={l}><a href={h} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 hover:decoration-foreground">{l}</a></li>
               ))}
             </ul>
-            <p className="mt-4 text-lg text-muted-foreground">I talk about startups, founders, vibe coding, AI tools, distribution, personal branding, and creating leverage.</p>
+            <p className="mt-4 text-lg text-muted-foreground">Hi there 👋 My name is Alex. I moved from the UK to China over a decade ago to work in tech, and have lived across Asia ever since. I’ve built software, launched businesses and made plenty of mistakes. Now, I build apps with AI, help founders launch and share everything I learn along the way.</p>
             <NewsletterForm />
             </div>
           </div>

@@ -196,7 +196,7 @@ function DownloadButton({ size = "md", tone = "primary" }: { size?: "xs" | "sm" 
   );
 }
 
-function NewsletterForm({ popup = false }: { popup?: boolean }) {
+function NewsletterForm({ popup = false, center = false }: { popup?: boolean; center?: boolean }) {
   const emailId = useId();
   const subscribe = useServerFn(subscribeToNewsletter);
   const [email, setEmail] = useState("");
@@ -234,7 +234,7 @@ function NewsletterForm({ popup = false }: { popup?: boolean }) {
         </p>
       ) : (
         <>
-          <form onSubmit={onSubmit} className="mt-3 flex max-w-md flex-wrap items-center gap-3">
+          <form onSubmit={onSubmit} className={`mt-3 flex max-w-md flex-wrap items-center gap-3 ${center ? "mx-auto" : ""}`}>
             <label htmlFor={emailId} className="sr-only">Email address</label>
             <input
               id={emailId}
@@ -255,8 +255,8 @@ function NewsletterForm({ popup = false }: { popup?: boolean }) {
               {sending ? "Signing up…" : popup ? "Get Alex’s newsletter" : "Subscribe"}
             </Button>
           </form>
-          <p aria-live="polite" className="mt-2 min-h-4 text-xs text-destructive">{error}</p>
-          <p className="text-xs text-muted-foreground">Unsubscribe anytime.</p>
+          <p aria-live="polite" className={`mt-2 min-h-4 text-xs text-destructive ${center ? "text-center" : ""}`}>{error}</p>
+          <p className={`text-xs text-muted-foreground ${center ? "text-center" : ""}`}>Unsubscribe anytime.</p>
         </>
       )}
     </div>
@@ -392,12 +392,12 @@ function Index() {
         )} />
 
         <section id="about" className="border-t border-border bg-background px-5 py-20 md:py-28">
-          <div className="mx-auto flex max-w-[720px] flex-col gap-6">
+          <div className="mx-auto flex max-w-[720px] flex-col items-center gap-6 text-center">
             <img src={alex.url} alt="Portrait of Alex MacGregor" loading="lazy" className="h-32 w-32 shrink-0 border border-border object-cover" />
-            <div className="min-w-0">
+            <div className="w-full min-w-0">
             <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">AUTHOR</div>
             <h2 className="mt-3 text-3xl font-bold tracking-tight">Alex MacGregor</h2>
-            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+            <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
               {[
                 ["X", "https://x.com/alexmacgregor__"],
                 ["Instagram", "https://instagram.com/alexmacgregor__"],
@@ -409,7 +409,7 @@ function Index() {
               ))}
             </ul>
             <p className="mt-4 text-lg text-muted-foreground">Hi there 👋 My name is Alex. I moved from the UK to China over a decade ago to work in tech, and have lived across Asia ever since. I’ve built software, launched businesses and made plenty of mistakes. Now, I build apps with AI, help founders launch and share everything I learn along the way.</p>
-            <NewsletterForm />
+            <NewsletterForm center />
             </div>
           </div>
         </section>

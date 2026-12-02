@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ExpandedPlaybook } from "@/components/ExpandedPlaybook";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { Button } from "@/components/ui/button";
@@ -266,9 +266,7 @@ function NewsletterForm({ popup = false, center = false }: { popup?: boolean; ce
 function useActive() {
   const [active, setActive] = useState<string>("");
   const [scrolled, setScrolled] = useState(false);
-  const [headerH, setHeaderH] = useState(0);
   const barRef = useRef<HTMLDivElement | null>(null);
-  const headerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -297,35 +295,16 @@ function useActive() {
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
-  useLayoutEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
-    const read = () => {
-      if (document.documentElement.scrollTop >= 30) return;
-      // Do not sample the intermediate sizes during the scroll animation.
-      if (header.getAnimations({ subtree: true }).some((animation) => animation.playState === "running")) return;
-      setHeaderH(header.getBoundingClientRect().height);
-    };
-    // Measure before the hydrated page paints, not on a delayed timer.
-    if (document.documentElement.scrollTop < 30) setHeaderH(header.getBoundingClientRect().height);
-    const ro = new ResizeObserver(read);
-    ro.observe(header);
-    header.addEventListener("transitionend", read);
-    return () => {
-      header.removeEventListener("transitionend", read);
-      ro.disconnect();
-    };
-  }, []);
-  return { active, scrolled, barRef, headerRef, headerH };
+  return { active, scrolled, barRef };
 }
 
 function Index() {
-  const { active, scrolled, barRef, headerRef, headerH } = useActive();
+  const { active, scrolled, barRef } = useActive();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
       <div ref={barRef} className="gradient-accent fixed inset-x-0 top-0 z-50 h-1 origin-left transition-transform duration-150" style={{ transform: "scaleX(1)" }} />
-      <header ref={headerRef} className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
+      <header className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
         <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
             <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
@@ -366,11 +345,8 @@ function Index() {
       </nav>
 
       <main id="top">
-        <section
-          className="book-hero flex items-center bg-background px-5 py-6 sm:py-8"
-          style={headerH ? ({ "--hero-header-h": `${headerH}px` } as CSSProperties) : undefined}
-        >
-          <div className="mx-auto my-auto max-w-[720px]">
+        <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
+          <div className="mx-auto max-w-[720px]">
             <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>

@@ -197,8 +197,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters summary::-webkit-details-marker { display: none; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
-/* Reserve the opening header before hydration, avoiding a first-paint jump.
-   The pre-paint measurement handles widths where the header controls wrap. */
+/* Reserve the opening header at each width where its controls wrap.
+   Fixed values prevent a stale measurement from pushing the hero below center. */
 .book-hero { --hero-header-h: 150px; min-height: calc(100svh - var(--hero-header-h)); }
 @media (min-width: 640px) { .book-hero { --hero-header-h: 166px; } }
 @media (min-width: 768px) { .book-hero { --hero-header-h: 306px; } }

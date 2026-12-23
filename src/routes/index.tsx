@@ -330,7 +330,7 @@ function Index() {
             <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
           </div>
           <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
-            <span className="hidden text-xs text-muted-foreground sm:block">Downloaded by <strong className="font-semibold text-foreground">900+ founders</strong></span>
+            <span className="hidden text-xs text-muted-foreground sm:block">Downloaded by <strong className="font-semibold text-foreground">9000+ founders</strong></span>
             <DownloadButton size={scrolled ? "xs" : "sm"} location="header" />
           </span>
         </div>
@@ -373,7 +373,7 @@ function Index() {
             <div className="mt-10 flex flex-wrap items-start gap-4">
               <div className="flex flex-col items-center gap-5">
                 <DownloadButton location="hero" />
-                <p className="text-xs text-muted-foreground">Downloaded by <strong className="font-semibold text-foreground">900+ founders</strong></p>
+                <p className="text-xs text-muted-foreground">Downloaded by <strong className="font-semibold text-foreground">9000+ founders</strong></p>
               </div>
               <a href="#how-to-use" className="inline-flex items-center rounded-button border border-border px-6 py-3 font-medium transition-colors hover:bg-accent">
                 Start reading

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
-import { List, ChevronDown, Star, ArrowUpRight } from "lucide-react";
+import { List, ChevronDown, ArrowUpRight } from "lucide-react";
 
 const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const SUB =
@@ -329,21 +329,17 @@ function Index() {
         <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
             <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
-            <span className={`min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-header-secondary sm:text-xs ${scrolled ? "hidden" : "flex"}`}>
-              <span className="inline-flex items-center gap-1">
-                <Star className="h-3 w-3 text-primary" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                #1 Vibe Code Startup Book
-              </span>
+            <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
+          </div>
+          <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
+            <span className="hidden items-center gap-2 text-xs font-medium text-header-secondary sm:flex sm:text-sm">
+              <span>#1 Vibe Code Startup Book</span>
               <span aria-hidden="true" className="text-border">/</span>
               <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
                 See Reviews
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </span>
-            <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
-          </div>
-          <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
-            <span className="hidden text-xs text-muted-foreground sm:block">Free 43-page playbook</span>
             <DownloadButton size={scrolled ? "xs" : "sm"} location="header" />
           </span>
         </div>
@@ -386,7 +382,14 @@ function Index() {
             <div className="mt-10 flex flex-wrap items-start gap-4">
               <div className="flex flex-col items-center gap-5">
                 <DownloadButton location="hero" />
-                <p className="text-xs text-muted-foreground">Free 43-page playbook</p>
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <span>#1 Vibe Code Startup Book</span>
+                  <span aria-hidden="true" className="text-border">/</span>
+                  <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
+                    See Reviews
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
               <a href="#how-to-use" className="inline-flex items-center rounded-button border border-border px-6 py-3 font-medium transition-colors hover:bg-accent">
                 Start reading

@@ -14,6 +14,8 @@ const SUB =
   "A structured 7-phase path for early-stage founders to go from idea to market, build momentum, and keep growing.";
 const PDF = bookPdf.url;
 const SITE = "https://vibecodebook.org";
+const REVIEWS =
+  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20(%22vibecode%20vibecodebook%22%20AND%20alexmacgregor__)&src=typd&f=live";
 const OG_IMAGE = `${SITE}/og-cover.png`;
 const SHARE_DESC =
   "A free 7-phase playbook for early-stage founders: idea, build, brand, launch, PR, content and analytics. By Alex MacGregor.";
@@ -366,7 +368,11 @@ function Index() {
       <main id="top">
         <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
           <div className="mx-auto max-w-[720px]">
-            <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium tracking-[0.18em] text-muted-foreground">
+              <span className="inline-flex items-center rounded-button border border-border px-3 py-1.5 text-header-secondary">#1 Vibe Code Startup Book</span>
+              <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">See Reviews</a>
+            </p>
+            <div className="mt-3 text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>
             <PhaseTimeline />

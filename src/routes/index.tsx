@@ -326,9 +326,9 @@ function Index() {
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
       <div ref={barRef} className="gradient-accent fixed inset-x-0 top-0 z-50 h-1 origin-left transition-transform duration-150" style={{ transform: "scaleX(1)" }} />
       <header className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
-        <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
+        <div className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-3 px-4 py-4 sm:flex sm:flex-wrap sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
-            <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
+            <a href="#top" className={`min-w-0 whitespace-nowrap text-3xl font-bold leading-none text-header sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
             <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
           </div>
           <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
@@ -340,7 +340,7 @@ function Index() {
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </span>
-            <DownloadButton size={scrolled ? "xs" : "sm"} location="header" />
+            <DownloadButton size="sm" location="header" />
           </span>
         </div>
         <details className={`mobile-chapters relative border-t lg:hidden ${scrolled ? "border-border" : "border-transparent"}`}>
@@ -379,10 +379,10 @@ function Index() {
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>
             <PhaseTimeline />
-            <div className="mt-10 flex flex-wrap items-start gap-4">
-              <div className="flex flex-col items-center gap-5">
+            <div className="hero-actions mt-10 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:gap-4">
+              <div className="contents sm:flex sm:flex-col sm:items-center sm:gap-5">
                 <DownloadButton location="hero" />
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
                   <span>#1 Vibe Coding Book</span>
                   <span aria-hidden="true" className="text-border">/</span>
                   <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
@@ -391,7 +391,7 @@ function Index() {
                   </a>
                 </div>
               </div>
-              <a href="#how-to-use" className="inline-flex items-center rounded-button border border-border px-6 py-3 font-medium transition-colors hover:bg-accent">
+              <a href="#how-to-use" className="col-start-2 row-start-1 inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 py-3 font-medium transition-colors hover:bg-accent sm:px-6">
                 Start reading
               </a>
             </div>

@@ -9,7 +9,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: optional;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
 }
 
 /*
@@ -200,7 +200,7 @@ section[id] { scroll-margin-top: 9rem; }
 /* Reserve the opening header at each width where its controls wrap.
    Fixed values prevent a stale measurement from pushing the hero below center. */
 .book-hero {
-  --hero-header-h: 226px;
+  --hero-header-h: 128px;
   min-height: calc(100svh - var(--hero-header-h));
   /* Seat the hero lower so the header has room to breathe. */
   padding-top: 2.5rem;
@@ -217,6 +217,9 @@ section[id] { scroll-margin-top: 9rem; }
 @media (min-width: 900px) { .book-hero { --hero-header-h: 234px; } }
 @media (min-width: 1024px) { .book-hero { --hero-header-h: 189px; } }
 @media (max-width: 639px) {
+  .book-hero { padding-top: 3rem; padding-bottom: 3rem; }
+  .hero-actions > span { display: flex; min-width: 0; }
+  .hero-actions > span > a { width: 100%; justify-content: center; padding-inline: .75rem; }
   .book-content { font-size: 16px; overflow-wrap: anywhere; }
   .book-content pre { padding: 1rem; }
   .book-table { overscroll-behavior-x: contain; }

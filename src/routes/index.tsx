@@ -333,7 +333,7 @@ function Index() {
           </div>
           <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
             <span className="hidden items-center gap-2 text-xs font-medium text-header-secondary sm:flex sm:text-sm">
-              <span>#1 Vibe Code Startup Book</span>
+              <span>#1 Vibe Coding Book</span>
               <span aria-hidden="true" className="text-border">/</span>
               <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
                 See Reviews
@@ -383,7 +383,7 @@ function Index() {
               <div className="flex flex-col items-center gap-5">
                 <DownloadButton location="hero" />
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>#1 Vibe Code Startup Book</span>
+                  <span>#1 Vibe Coding Book</span>
                   <span aria-hidden="true" className="text-border">/</span>
                   <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
                     See Reviews

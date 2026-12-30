@@ -202,15 +202,15 @@ section[id] { scroll-margin-top: 9rem; }
 .book-hero {
   --hero-header-h: 150px;
   min-height: calc(100svh - var(--hero-header-h));
-  /* Optical centering: lift the title-led group without changing section height. */
-  padding-top: 0.75rem;
-  padding-bottom: 2.25rem;
+  /* Seat the hero lower so the header has room to breathe. */
+  padding-top: 2.5rem;
+  padding-bottom: 0.25rem;
 }
 @media (min-width: 640px) {
   .book-hero {
     --hero-header-h: 166px;
-    padding-top: 0.5rem;
-    padding-bottom: 3.5rem;
+    padding-top: 3rem;
+    padding-bottom: 0.75rem;
   }
 }
 @media (min-width: 768px) { .book-hero { --hero-header-h: 306px; } }

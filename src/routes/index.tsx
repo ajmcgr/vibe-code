@@ -368,7 +368,7 @@ function Index() {
       <main id="top">
         <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
           <div className="mx-auto max-w-[720px]">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium text-foreground">
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[14px] font-medium text-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-3.5 w-3.5 text-primary" fill="currentColor" strokeWidth={0} aria-hidden="true" />
                 #1 Vibe Code Startup Book

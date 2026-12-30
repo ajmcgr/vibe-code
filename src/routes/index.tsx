@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { subscribeToNewsletter } from "@/lib/newsletter.functions";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
-import { List, ChevronDown } from "lucide-react";
+import { List, ChevronDown, Star, ArrowUpRight } from "lucide-react";
 
 const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const SUB =
@@ -368,11 +368,23 @@ function Index() {
       <main id="top">
         <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
           <div className="mx-auto max-w-[720px]">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-medium tracking-[0.18em] text-muted-foreground">
-              <span className="inline-flex items-center rounded-button border border-border px-3 py-1.5 text-header-secondary">#1 Vibe Code Startup Book</span>
-              <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">See Reviews</a>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium text-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <Star className="h-3.5 w-3.5 text-primary" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                #1 Vibe Code Startup Book
+              </span>
+              <span aria-hidden="true" className="text-border">/</span>
+              <a
+                href={REVIEWS}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+              >
+                See Reviews
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </p>
-            <div className="mt-3 text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
+            <div className="mt-2 text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>
             <PhaseTimeline />

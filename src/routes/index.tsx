@@ -329,6 +329,17 @@ function Index() {
         <div className={`flex w-full flex-wrap items-center justify-between gap-3 px-4 transition-all duration-300 sm:gap-6 sm:px-6 ${scrolled ? "py-3" : "py-6"}`}>
           <div className="flex min-w-0 flex-col gap-1">
             <a href="#top" className={`min-w-0 whitespace-nowrap font-bold leading-none text-header transition-all duration-300 ${scrolled ? "text-lg sm:text-3xl" : "text-4xl sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
+            <span className={`min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-header-secondary sm:text-xs ${scrolled ? "hidden" : "flex"}`}>
+              <span className="inline-flex items-center gap-1">
+                <Star className="h-3 w-3 text-primary" fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                #1 Vibe Code Startup Book
+              </span>
+              <span aria-hidden="true" className="text-border">/</span>
+              <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
+                See Reviews
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </span>
             <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
           </div>
           <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
@@ -368,23 +379,7 @@ function Index() {
       <main id="top">
         <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
           <div className="mx-auto max-w-[720px]">
-            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[14px] font-medium text-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Star className="h-3.5 w-3.5 text-primary" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                #1 Vibe Code Startup Book
-              </span>
-              <span aria-hidden="true" className="text-border">/</span>
-              <a
-                href={REVIEWS}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
-              >
-                See Reviews
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </p>
-            <div className="mt-2 text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
+            <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
             <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>
             <PhaseTimeline />

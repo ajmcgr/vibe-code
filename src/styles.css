@@ -200,7 +200,7 @@ section[id] { scroll-margin-top: 9rem; }
 /* Reserve the opening header at each width where its controls wrap.
    Fixed values prevent a stale measurement from pushing the hero below center. */
 .book-hero {
-  --hero-header-h: 150px;
+  --hero-header-h: 226px;
   min-height: calc(100svh - var(--hero-header-h));
   /* Seat the hero lower so the header has room to breathe. */
   padding-top: 2.5rem;
@@ -208,14 +208,14 @@ section[id] { scroll-margin-top: 9rem; }
 }
 @media (min-width: 640px) {
   .book-hero {
-    --hero-header-h: 166px;
+    --hero-header-h: 186px;
     padding-top: 3rem;
     padding-bottom: 0.75rem;
   }
 }
-@media (min-width: 768px) { .book-hero { --hero-header-h: 306px; } }
-@media (min-width: 900px) { .book-hero { --hero-header-h: 214px; } }
-@media (min-width: 1024px) { .book-hero { --hero-header-h: 169px; } }
+@media (min-width: 768px) { .book-hero { --hero-header-h: 326px; } }
+@media (min-width: 900px) { .book-hero { --hero-header-h: 234px; } }
+@media (min-width: 1024px) { .book-hero { --hero-header-h: 189px; } }
 @media (max-width: 639px) {
   .book-content { font-size: 16px; overflow-wrap: anywhere; }
   .book-content pre { padding: 1rem; }

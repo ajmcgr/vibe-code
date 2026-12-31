@@ -19,7 +19,9 @@ export function useBookHeader(chapters = noChapters) {
         // Hysteresis: shrink only well past the top, restore near it, so the
         // header never toggles back and forth mid-scroll (mobile flicker).
         setScrolled((s) => (h.scrollTop > 80 ? true : h.scrollTop < 30 ? false : s));
-        let cur = "";
+        // At the top of the page the reader is at the first chapter, so the
+        // contents menu shows a highlighted row just like the Index menu.
+        let cur = chapters[0]?.[0] ?? "";
         for (const [id] of chapters) {
           const el = document.getElementById(id);
           if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = id;

@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import { ExternalLink } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 
 const PDF = bookPdf.url;
 export const reviews =
-  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20(%22vibecode%20vibecodebook%22%20AND%20alexmacgregor__)&src=typd&f=live";
+  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20(%22vibecode%20vibecodebook%22%20%20vibecodeindex%22%20AND%20alexmacgregor__)&src=typd&f=live";
 
 function trackPdfDownload(location: "header" | "hero") {
   window.dataLayer = window.dataLayer || [];
@@ -105,9 +106,10 @@ export function BookHeader({
               href={reviews}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
+              className="inline-flex min-h-10 items-center gap-1 underline-offset-4 hover:underline"
             >
               Reviews
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           </nav>
           <div className="col-start-2 row-start-1 justify-self-end">

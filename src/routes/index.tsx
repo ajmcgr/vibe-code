@@ -5,7 +5,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
 import { BookHeader, DownloadButton, reviews } from "@/components/BookHeader";
 import { useBookHeader } from "@/hooks/use-book-header";
-import { List, ChevronDown, ArrowUpRight } from "lucide-react";
+import { List, ChevronDown, ExternalLink } from "lucide-react";
 
 const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const SUB =
@@ -229,7 +229,7 @@ function Index() {
                   <span aria-hidden="true" className="text-border">/</span>
                   <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
                     Reviews
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
               </div>

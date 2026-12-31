@@ -1,0 +1,184 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research";
+import { loadResearch } from "@/lib/research/public.functions";
+import { categoryGrowth } from "@/lib/research/model";
+import { date, number, periodName, researchHead } from "@/lib/research/presentation";
+
+export const Route = createFileRoute("/index/")({
+  loader: () => loadResearch(),
+  head: () =>
+    researchHead(
+      "/index",
+      "Vibe Code Index | Tracking AI-built software",
+      "Research on products, build tools and commercial activity observed across Launch and Rocket.",
+    ),
+  component: Home,
+});
+
+function Home() {
+  const { latest, monthEnd, recent, unavailable, stale } = Route.useLoaderData();
+  const currentMonthEnd = monthEnd.at(-1);
+  const fastestCategories = categoryGrowth(currentMonthEnd, monthEnd.at(-2));
+  const baseline = currentMonthEnd?.day === latest?.day ? (monthEnd.at(-2) ?? null) : null;
+
+  return (
+    <main>
+      <section className="research-hero research-wrap">
+        <p className="research-kicker">Vibe Code Research</p>
+        <h1>The Vibe Code Index.</h1>
+        <p className="research-deck">Tracking the rise of AI-built software.</p>
+        <p className="research-intro">
+          Explore the data behind a new generation of software, from the tools people build with to
+          the products they launch and the businesses they create.
+        </p>
+        <div className="research-actions">
+          {recent ? (
+            <Link
+              className="research-button primary"
+              to="/index/reports/$period"
+              params={{ period: recent }}
+            >
+              Read the latest report <ArrowUpRight size={16} />
+            </Link>
+          ) : (
+            <Link className="research-button primary" to="/index/reports">
+              Browse reports <ArrowUpRight size={16} />
+            </Link>
+          )}
+          <a className="research-button" href="#data">
+            Explore the data <ArrowDown size={16} />
+          </a>
+        </div>
+        <p className="research-freshness">
+          {latest ? (
+            <>
+              Last successful capture{" "}
+              <time dateTime={latest.capturedAt}>{date(latest.capturedAt)} UTC</time>
+              {stale && " · Updates delayed. Showing the last validated capture."}
+            </>
+          ) : unavailable ? (
+            "Research data is temporarily unavailable."
+          ) : (
+            "Awaiting the first validated data update."
+          )}
+        </p>
+      </section>
+
+      <div id="data" className="research-wrap">
+        <section className="research-section" aria-labelledby="ecosystem">
+          <p className="research-kicker">Ecosystem data</p>
+          <h2 id="ecosystem">Ecosystem growth</h2>
+          <p>
+            Coverage reflects eligible products on Launch and Rocket. The dataset includes products
+            with undisclosed build methods.
+          </p>
+          {latest ? (
+            <>
+              <Metrics current={latest} previous={baseline} />
+              <GrowthChart history={monthEnd} />
+              <a href="/index/data" className="research-text-link">
+                Download aggregate CSV
+              </a>
+            </>
+          ) : (
+            <p className="research-empty">
+              {unavailable
+                ? "Check back for the latest available capture."
+                : "The first validated capture will establish the baseline for these metrics."}
+            </p>
+          )}
+        </section>
+        <section className="research-section">
+          <h2>Building tools</h2>
+          <p>
+            Tool counts cover disclosed evidence in the indexed dataset. A product may use several
+            tools.
+          </p>
+          {latest ? (
+            <Breakdown rows={latest.tools} total={latest.metrics.indexed.value ?? 0} />
+          ) : (
+            <p className="research-empty">Tool coverage is pending the first validated capture.</p>
+          )}
+        </section>
+        <section className="research-section">
+          <h2>Product categories</h2>
+          <p>
+            Products can appear in more than one category. Category counts reflect the subject of a
+            product.
+          </p>
+          {latest ? (
+            <Breakdown rows={latest.categories} total={latest.metrics.indexed.value ?? 0} />
+          ) : (
+            <p className="research-empty">
+              Category coverage is pending the first validated capture.
+            </p>
+          )}
+          {!!fastestCategories.length && currentMonthEnd && (
+            <div className="mt-6">
+              <h3>Fastest-growing categories</h3>
+              <p className="research-caption">
+                Changes in product counts between the two month-end captures through{" "}
+                {date(currentMonthEnd.day)} UTC.
+              </p>
+              <ul className="research-list">
+                {fastestCategories.map(({ label, before, count, change }) => (
+                  <li key={label}>
+                    {label} · +{Math.round(change * 100)}% · {number.format(before)} →{" "}
+                    {number.format(count)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+        <section className="research-section">
+          <h2>Commercialisation</h2>
+          {latest?.metrics.forSale.value != null ? (
+            <p>
+              {latest.metrics.forSale.value} discoverable Rocket apps had an approved public listing
+              marked for sale on {date(latest.day)}.
+            </p>
+          ) : (
+            <p>
+              Public listings are the first commercial signal in scope. Revenue, traffic and
+              acquisitions require additional evidence and permissions.
+            </p>
+          )}
+        </section>
+        <section className="research-section research-editorial">
+          <div>
+            <p className="research-kicker">Monthly research</p>
+            <h2>The Monthly Vibe Code Report</h2>
+            <p>
+              {recent
+                ? periodName(recent)
+                : "The first issue will appear here after editorial review."}
+            </p>
+          </div>
+          <Link className="research-button" to="/index/reports">
+            Report archive <ArrowUpRight size={16} />
+          </Link>
+        </section>
+        <section className="research-section research-editorial">
+          <div>
+            <h2>Methodology</h2>
+            <p>
+              Read how we define each metric, match products across the two sources and decide which
+              comparisons to publish.
+            </p>
+          </div>
+          <Link className="research-button" to="/index/methodology">
+            Read the methodology <ArrowUpRight size={16} />
+          </Link>
+        </section>
+        <section className="research-section">
+          <h2>Understand what’s happening in AI-built software.</h2>
+          <p>Get the latest Vibe Code Index research delivered to your inbox.</p>
+          <NewsletterForm />
+        </section>
+      </div>
+    </main>
+  );
+}

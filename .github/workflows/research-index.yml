@@ -1,0 +1,28 @@
+name: Vibe Code Index ingestion
+
+on:
+  schedule:
+    - cron: '19 21,23 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vibe-code-index-ingestion
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: vars.INDEX_INGESTION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Capture daily data and queue the last closed month
+        env:
+          INDEX_JOB_URL: ${{ vars.INDEX_JOB_URL }}
+          INDEX_JOB_TOKEN: ${{ secrets.INDEX_JOB_TOKEN }}
+        run: |
+          test -n "$INDEX_JOB_TOKEN"
+          test "$INDEX_JOB_URL" = "https://vibecodebook.org/index/job"
+          curl --fail-with-body --silent --show-error --max-time 135 --retry 1 --retry-delay 8 \
+            --request POST --header "Authorization: Bearer ${INDEX_JOB_TOKEN}" "$INDEX_JOB_URL"

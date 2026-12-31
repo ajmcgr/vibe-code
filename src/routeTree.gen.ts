@@ -9,38 +9,173 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as Char91indexChar93RouteRouteImport } from './routes/[index]/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as Char91indexChar93IndexRouteImport } from './routes/[index]/index'
+import { Route as Char91indexChar93AdminRouteImport } from './routes/[index]/admin'
+import { Route as Char91indexChar93DataRouteImport } from './routes/[index]/data'
+import { Route as Char91indexChar93JobRouteImport } from './routes/[index]/job'
+import { Route as Char91indexChar93MethodologyRouteImport } from './routes/[index]/methodology'
+import { Route as Char91indexChar93ReportCoverPeriodRouteImport } from './routes/[index]/report-cover/$period'
+import { Route as Char91indexChar93ReportsIndexRouteImport } from './routes/[index]/reports/index'
+import { Route as Char91indexChar93ReportsPeriodRouteImport } from './routes/[index]/reports/$period'
 
+const Char91indexChar93RouteRoute = Char91indexChar93RouteRouteImport.update({
+  id: '/index',
+  path: '/index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91indexChar93IndexRoute = Char91indexChar93IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => Char91indexChar93RouteRoute,
+} as any)
+const Char91indexChar93AdminRoute = Char91indexChar93AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => Char91indexChar93RouteRoute,
+} as any)
+const Char91indexChar93DataRoute = Char91indexChar93DataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => Char91indexChar93RouteRoute,
+} as any)
+const Char91indexChar93JobRoute = Char91indexChar93JobRouteImport.update({
+  id: '/job',
+  path: '/job',
+  getParentRoute: () => Char91indexChar93RouteRoute,
+} as any)
+const Char91indexChar93MethodologyRoute =
+  Char91indexChar93MethodologyRouteImport.update({
+    id: '/methodology',
+    path: '/methodology',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
+const Char91indexChar93ReportCoverPeriodRoute =
+  Char91indexChar93ReportCoverPeriodRouteImport.update({
+    id: '/report-cover/$period',
+    path: '/report-cover/$period',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
+const Char91indexChar93ReportsIndexRoute =
+  Char91indexChar93ReportsIndexRouteImport.update({
+    id: '/reports/',
+    path: '/reports/',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
+const Char91indexChar93ReportsPeriodRoute =
+  Char91indexChar93ReportsPeriodRouteImport.update({
+    id: '/reports/$period',
+    path: '/reports/$period',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/index': typeof Char91indexChar93RouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/index/admin': typeof Char91indexChar93AdminRoute
+  '/index/data': typeof Char91indexChar93DataRoute
+  '/index/job': typeof Char91indexChar93JobRoute
+  '/index/methodology': typeof Char91indexChar93MethodologyRoute
+  '/index/': typeof Char91indexChar93IndexRoute
+  '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
+  '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/reports/': typeof Char91indexChar93ReportsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/index/admin': typeof Char91indexChar93AdminRoute
+  '/index/data': typeof Char91indexChar93DataRoute
+  '/index/job': typeof Char91indexChar93JobRoute
+  '/index/methodology': typeof Char91indexChar93MethodologyRoute
+  '/index': typeof Char91indexChar93IndexRoute
+  '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
+  '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/reports': typeof Char91indexChar93ReportsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/index': typeof Char91indexChar93RouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/index/admin': typeof Char91indexChar93AdminRoute
+  '/index/data': typeof Char91indexChar93DataRoute
+  '/index/job': typeof Char91indexChar93JobRoute
+  '/index/methodology': typeof Char91indexChar93MethodologyRoute
+  '/index/': typeof Char91indexChar93IndexRoute
+  '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
+  '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/reports/': typeof Char91indexChar93ReportsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/index'
+    | '/sitemap.xml'
+    | '/index/admin'
+    | '/index/data'
+    | '/index/job'
+    | '/index/methodology'
+    | '/index/'
+    | '/index/report-cover/$period'
+    | '/index/reports/$period'
+    | '/index/reports/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/sitemap.xml'
+    | '/index/admin'
+    | '/index/data'
+    | '/index/job'
+    | '/index/methodology'
+    | '/index'
+    | '/index/report-cover/$period'
+    | '/index/reports/$period'
+    | '/index/reports'
+  id:
+    | '__root__'
+    | '/'
+    | '/index'
+    | '/sitemap.xml'
+    | '/index/admin'
+    | '/index/data'
+    | '/index/job'
+    | '/index/methodology'
+    | '/index/'
+    | '/index/report-cover/$period'
+    | '/index/reports/$period'
+    | '/index/reports/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Char91indexChar93RouteRoute: typeof Char91indexChar93RouteRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/index': {
+      id: '/index'
+      path: '/index'
+      fullPath: '/index'
+      preLoaderRoute: typeof Char91indexChar93RouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +183,105 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/index/': {
+      id: '/index/'
+      path: '/'
+      fullPath: '/index/'
+      preLoaderRoute: typeof Char91indexChar93IndexRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/admin': {
+      id: '/index/admin'
+      path: '/admin'
+      fullPath: '/index/admin'
+      preLoaderRoute: typeof Char91indexChar93AdminRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/data': {
+      id: '/index/data'
+      path: '/data'
+      fullPath: '/index/data'
+      preLoaderRoute: typeof Char91indexChar93DataRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/job': {
+      id: '/index/job'
+      path: '/job'
+      fullPath: '/index/job'
+      preLoaderRoute: typeof Char91indexChar93JobRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/methodology': {
+      id: '/index/methodology'
+      path: '/methodology'
+      fullPath: '/index/methodology'
+      preLoaderRoute: typeof Char91indexChar93MethodologyRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/report-cover/$period': {
+      id: '/index/report-cover/$period'
+      path: '/report-cover/$period'
+      fullPath: '/index/report-cover/$period'
+      preLoaderRoute: typeof Char91indexChar93ReportCoverPeriodRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/reports/': {
+      id: '/index/reports/'
+      path: '/reports'
+      fullPath: '/index/reports/'
+      preLoaderRoute: typeof Char91indexChar93ReportsIndexRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
+    '/index/reports/$period': {
+      id: '/index/reports/$period'
+      path: '/reports/$period'
+      fullPath: '/index/reports/$period'
+      preLoaderRoute: typeof Char91indexChar93ReportsPeriodRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
   }
 }
 
+interface Char91indexChar93RouteRouteChildren {
+  Char91indexChar93AdminRoute: typeof Char91indexChar93AdminRoute
+  Char91indexChar93DataRoute: typeof Char91indexChar93DataRoute
+  Char91indexChar93JobRoute: typeof Char91indexChar93JobRoute
+  Char91indexChar93MethodologyRoute: typeof Char91indexChar93MethodologyRoute
+  Char91indexChar93IndexRoute: typeof Char91indexChar93IndexRoute
+  Char91indexChar93ReportCoverPeriodRoute: typeof Char91indexChar93ReportCoverPeriodRoute
+  Char91indexChar93ReportsPeriodRoute: typeof Char91indexChar93ReportsPeriodRoute
+  Char91indexChar93ReportsIndexRoute: typeof Char91indexChar93ReportsIndexRoute
+}
+
+const Char91indexChar93RouteRouteChildren: Char91indexChar93RouteRouteChildren =
+  {
+    Char91indexChar93AdminRoute: Char91indexChar93AdminRoute,
+    Char91indexChar93DataRoute: Char91indexChar93DataRoute,
+    Char91indexChar93JobRoute: Char91indexChar93JobRoute,
+    Char91indexChar93MethodologyRoute: Char91indexChar93MethodologyRoute,
+    Char91indexChar93IndexRoute: Char91indexChar93IndexRoute,
+    Char91indexChar93ReportCoverPeriodRoute:
+      Char91indexChar93ReportCoverPeriodRoute,
+    Char91indexChar93ReportsPeriodRoute: Char91indexChar93ReportsPeriodRoute,
+    Char91indexChar93ReportsIndexRoute: Char91indexChar93ReportsIndexRoute,
+  }
+
+const Char91indexChar93RouteRouteWithChildren =
+  Char91indexChar93RouteRoute._addFileChildren(
+    Char91indexChar93RouteRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Char91indexChar93RouteRoute: Char91indexChar93RouteRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

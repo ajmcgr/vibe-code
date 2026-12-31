@@ -1,0 +1,155 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { aggregate, matchUrl } from "@/lib/research/aggregate";
+import { getFeed, ingest } from "@/lib/research/ingest.server";
+import { comparison, feed, type Feed, type Source } from "@/lib/research/model";
+import { csv } from "@/lib/research/presentation";
+
+vi.mock("@/lib/research/store.server", () => ({
+  makeDraft: vi.fn(async () => true),
+  recentSnapshots: vi.fn(),
+  post: vi.fn(async () => null),
+}));
+
+import { makeDraft, post, recentSnapshots } from "@/lib/research/store.server";
+
+const now = new Date("2027-01-31T23:19:00Z");
+const row = (id: string, url: string | null, extras: Partial<Feed["products"][number]> = {}) => ({
+  id,
+  url,
+  categories: [],
+  aiEvidence: null,
+  tools: [],
+  claimed: null,
+  domainVerified: null,
+  forSale: null,
+  ...extras,
+});
+const make = (
+  source: Source,
+  products: Feed["products"],
+  observedAt = now.toISOString(),
+): Feed => ({
+  source,
+  products,
+  version: 1,
+  complete: true,
+  count: products.length,
+  observedAt,
+});
+const launch = make("Launch", [row("A", "https://www.example.com/")]);
+const rocket = make("Rocket", [
+  row("B", "http://example.com", {
+    domainVerified: true,
+    claimed: true,
+    categories: ["Developer tools"],
+    aiEvidence: "self-reported",
+    tools: ["Codex"],
+  }),
+]);
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  vi.useRealTimers();
+});
+
+describe("Index aggregation", () => {
+  it("deduplicates one to one root URLs and keeps evidence and platform-specific counts", () => {
+    const result = aggregate(launch, rocket, now);
+    expect(result.metrics).toMatchObject({
+      indexed: { value: 1, sample: 2 },
+      claimed: { value: 1 },
+      domainVerified: { value: 1 },
+      forSale: { value: null },
+      aiVerified: { value: null },
+    });
+    expect(result.tools).toEqual([{ label: "Codex", count: 1 }]);
+    expect(result.categories).toEqual([{ label: "Developer tools", count: 1 }]);
+    expect(csv(result)).not.toContain("Apps listed for sale");
+  });
+
+  it("keeps ambiguous and path-dependent URLs separate", () => {
+    const result = aggregate(
+      make("Launch", [
+        ...launch.products,
+        row("A2", "https://example.com"),
+        row("A3", "https://shared.example/page"),
+        row("A4", null),
+      ]),
+      make("Rocket", [...rocket.products, row("B2", "https://shared.example/page")]),
+      now,
+    );
+    expect(result.metrics.indexed.value).toBe(6);
+    expect(result.warnings[0]).toContain("ambiguous");
+    expect(matchUrl("https://example.com/?application=1")).toBeNull();
+    expect(matchUrl("https://user@example.com")).toBeNull();
+  });
+
+  it("rejects duplicate IDs, count mismatches and unknown private fields", () => {
+    expect(feed.safeParse({ ...launch, count: 4 }).success).toBe(false);
+    expect(feed.safeParse(make("Launch", [launch.products[0]!, launch.products[0]!])).success).toBe(
+      false,
+    );
+    expect(
+      feed.safeParse({ ...launch, products: [{ ...launch.products[0], revenue: 20 }] }).success,
+    ).toBe(false);
+  });
+
+  it("rejects stale data and a large unexplained source count drop", () => {
+    expect(() => aggregate({ ...launch, observedAt: "2027-01-29T23:19:00Z" }, rocket, now)).toThrow(
+      /stale/,
+    );
+    const last = aggregate(launch, rocket, now);
+    expect(() => aggregate(make("Launch", []), rocket, now, last)).toThrow(/fell/);
+  });
+
+  it("compares consecutive month ends and suppresses missing or partial comparisons", () => {
+    const december = new Date("2026-12-31T23:19:00Z");
+    const earlier = aggregate(
+      { ...launch, observedAt: december.toISOString() },
+      { ...rocket, observedAt: december.toISOString() },
+      december,
+    );
+    const current = aggregate(make("Launch", [...launch.products, row("C", null)]), rocket, now);
+    expect(comparison(current, earlier, "indexed")).toBe(1);
+    expect(comparison(current, { ...earlier, day: "2026-12-30" }, "indexed")).toBeNull();
+    expect(comparison(current, { ...earlier, day: "2026-11-30" }, "indexed")).toBeNull();
+    expect(comparison(current, earlier, "forSale")).toBeNull();
+  });
+});
+
+describe("Index ingestion", () => {
+  it("retries transient errors", async () => {
+    vi.useFakeTimers();
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json(launch));
+    const result = getFeed("Launch", "https://example.com/feed", "test", request);
+    await vi.runAllTimersAsync();
+    await expect(result).resolves.toEqual(launch);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects a mislabeled source even if the envelope is valid", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json(rocket));
+    await expect(getFeed("Launch", "https://example.com/feed", "test", request)).rejects.toThrow(
+      /validation/,
+    );
+  });
+
+  it("preserves the last snapshot when a source is unavailable", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-02-01T23:19:00Z"));
+    vi.stubEnv("INDEX_LAUNCH_URL", "");
+    vi.stubEnv("INDEX_ROCKET_URL", "");
+    vi.mocked(recentSnapshots).mockResolvedValue([aggregate(launch, rocket, now)]);
+    await expect(ingest()).resolves.toMatchObject({ ok: false });
+    expect(post).toHaveBeenCalledWith("index_runs", expect.objectContaining({ outcome: "failed" }));
+    expect(vi.mocked(post).mock.calls.some(([path]) => path.startsWith("index_snapshots"))).toBe(
+      false,
+    );
+    expect(makeDraft).not.toHaveBeenCalled();
+  });
+});

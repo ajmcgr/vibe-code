@@ -56,7 +56,7 @@ function Home() {
         <p className="research-freshness">
           {latest ? (
             <>
-              Last successful capture{" "}
+              Last updated{" "}
               <time dateTime={latest.capturedAt}>{captureTime(latest.capturedAt)}</time>
               {stale && " · Updates delayed. Showing the last validated capture."}
             </>

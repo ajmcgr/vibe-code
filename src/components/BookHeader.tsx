@@ -70,7 +70,7 @@ export function BookHeader({
         className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:flex sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
+          className={`grid w-full items-center gap-y-1 px-4 py-3 sm:flex sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
         >
           <a
             href={book ? "#top" : "/"}
@@ -79,7 +79,7 @@ export function BookHeader({
             Vibe Code
           </a>
           <nav
-            className="col-span-2 row-start-2 flex items-center gap-2.5 whitespace-nowrap text-sm font-normal text-header-secondary sm:gap-3"
+            className="flex items-center gap-2.5 whitespace-nowrap text-sm font-normal text-header-secondary sm:gap-3"
             aria-label="Main navigation"
           >
             <Link
@@ -112,9 +112,6 @@ export function BookHeader({
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
           </nav>
-          <div className="col-start-2 row-start-1 justify-self-end">
-            <DownloadButton size="sm" location="header" />
-          </div>
         </div>
         {children}
       </header>

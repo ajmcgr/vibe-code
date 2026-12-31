@@ -35,7 +35,7 @@ const directories = [
 export function Directories({ snapshot }: { snapshot: Snapshot | null }) {
   return (
     <section id="directories" className="research-section" aria-labelledby="directories-heading">
-      <h2 id="directories-heading">App Stores/Directories</h2>
+      <h2 id="directories-heading">Data sources</h2>
       <p>The Index draws on Rocket, Launch and Vibe Coded It.</p>
       <ul className="directory-grid">
         {directories.map((directory) => {

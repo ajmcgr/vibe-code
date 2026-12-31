@@ -16,7 +16,7 @@ function Methodology() {
   return (
     <main className="research-wrap">
       <header className="research-hero">
-        <h1>Methodology.</h1>
+        <h1>Methodology</h1>
         <p className="research-deck">How we measure the ecosystem we observe.</p>
       </header>
       <section className="research-section">

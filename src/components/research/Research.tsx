@@ -14,17 +14,6 @@ import {
 } from "@/lib/research/model";
 import { date, number, periodName, site } from "@/lib/research/presentation";
 
-export function Sources() {
-  return (
-    <p>
-      Research data from <a href="https://tryrocket.ai">Rocket</a>,{" "}
-      <a href="https://trylaunch.ai">Launch</a> and{" "}
-      <a href="https://vibecodedit.com">Vibe Coded It</a>. Learn more about the{" "}
-      <a href="/index#directories">app stores and directories</a>.
-    </p>
-  );
-}
-
 function shareImage(
   title: string,
   lines: string[],
@@ -62,6 +51,7 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
     <>
       <div className="research-metrics">
         {publicMetrics.map((key) => {
+          if (key === "claimed") return null;
           const m = current.metrics[key];
           if (m.value === null) return null;
           const d = definitions[key];

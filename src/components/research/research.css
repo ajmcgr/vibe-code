@@ -192,14 +192,7 @@
   align-items: center;
   gap: 1rem 2rem;
 }
-.research-footer {
-  padding-block: 2rem 3rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.research-text-link,
-.research-footer a {
+.research-text-link {
   text-decoration: underline;
   text-underline-offset: 0.21em;
 }

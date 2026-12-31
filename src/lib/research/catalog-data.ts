@@ -20,8 +20,7 @@ export const catalogDescriptions = {
   categories:
     "Source categories combined across indexed products. A product can appear in multiple categories.",
   platforms: "Platforms listed by the products, such as web, iOS and Android.",
-  votes:
-    "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
+  votes: "Ranked by available all-time public net votes.",
 } satisfies Record<CatalogDimension["key"], string>;
 
 const count = z.number().int().nonnegative();

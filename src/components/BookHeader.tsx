@@ -70,12 +70,12 @@ export function BookHeader({
         className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-3 px-4 py-4 sm:flex sm:flex-wrap sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
+          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-3 px-4 py-4 max-[360px]:px-3 sm:flex sm:flex-wrap sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
         >
           <div className="flex min-w-0 flex-col gap-1">
             <a
               href={book ? "#top" : "/"}
-              className={`min-w-0 whitespace-nowrap text-[clamp(1.45rem,7.5vw,1.875rem)] font-bold leading-none text-header sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
+              className={`min-w-0 whitespace-nowrap text-[clamp(1.45rem,7.5vw,1.875rem)] max-[360px]:text-[1.35rem] font-bold leading-none text-header sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
             >
               Vibe Code
             </a>
@@ -84,7 +84,7 @@ export function BookHeader({
             </span>
           </div>
           <span
-            className={`ml-auto flex shrink-0 items-center gap-2 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}
+            className={`ml-auto flex shrink-0 items-center gap-2 max-[360px]:gap-1.5 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}
           >
             <span className="hidden items-center gap-2 text-xs font-medium text-header-secondary sm:flex sm:text-sm">
               <span>#1 Vibe Coding Book</span>
@@ -101,13 +101,18 @@ export function BookHeader({
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </span>
-            <Link
-              to="/index"
-              className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-header-secondary underline-offset-4 hover:underline"
-              activeOptions={{ exact: false }}
-            >
-              Index
-            </Link>
+            <span className="inline-flex shrink-0 items-center gap-1 sm:gap-2">
+              <span aria-hidden="true" className="text-sm text-border">
+                /
+              </span>
+              <Link
+                to="/index"
+                className="inline-flex min-h-11 items-center whitespace-nowrap text-xs font-semibold text-header-secondary underline-offset-4 hover:underline sm:text-sm"
+                activeOptions={{ exact: false }}
+              >
+                See Index
+              </Link>
+            </span>
             <DownloadButton size="sm" location="header" />
           </span>
         </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ShareIcons } from "@/components/SocialShare";
+import { ChartShareIcons } from "./ChartShare";
 import { DatasetDownloads } from "./Shareable";
 import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
 import {
@@ -220,10 +220,10 @@ export function GrowthChart({
     <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
       {sharePath && (
         <div className="mb-2 flex justify-end">
-          <ShareIcons
+          <ChartShareIcons
+            title={title + " by month"}
             url={site + sharePath + "#indexed-growth-chart"}
-            text={title + " by month | Vibe Code Index"}
-            label={"Share " + title.toLowerCase() + " by month"}
+            downloadImage={download}
           />
         </div>
       )}

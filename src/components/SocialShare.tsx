@@ -35,14 +35,24 @@ function RedditIcon({ className }: { className?: string }) {
   );
 }
 
+export const socialPlatforms = [
+  ["X", XIcon],
+  ["Reddit", RedditIcon],
+  ["LinkedIn", LinkedInIcon],
+] as const;
+
+export const socialIconClass =
+  "inline-flex h-11 w-11 items-center justify-center rounded-button text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7";
+
 export function shareLinks(url: string, text: string) {
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
-  return [
-    ["X", `https://twitter.com/intent/tweet?text=${t}&url=${u}`, XIcon],
-    ["Reddit", `https://www.reddit.com/submit?url=${u}&title=${t}`, RedditIcon],
-    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, LinkedInIcon],
-  ] as const;
+  const destinations = {
+    X: `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
+    Reddit: `https://www.reddit.com/submit?url=${u}&title=${t}`,
+    LinkedIn: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+  };
+  return socialPlatforms.map(([name, Icon]) => [name, destinations[name], Icon] as const);
 }
 
 export function ShareIcons({
@@ -64,7 +74,7 @@ export function ShareIcons({
           rel="noreferrer"
           aria-label={`${label} on ${name}`}
           title={`${label} on ${name}`}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-button text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:h-7 sm:w-7"
+          className={socialIconClass}
         >
           <Icon className="h-4 w-4" />
         </a>

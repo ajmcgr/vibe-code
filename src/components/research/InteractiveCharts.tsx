@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { ShareIcons } from "@/components/SocialShare";
+import { ChartShareIcons } from "./ChartShare";
 import {
   categoryGraphicRows,
   indexedCoverage,
   graphicTitle,
   catalogGraphicId,
   catalogSource,
+  dataPath,
   infographicPath,
   type Graphic,
 } from "@/lib/research/infographics";
@@ -140,10 +141,10 @@ export function InteractiveGraphic({
       </div>
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         <h3>{title}</h3>
-        <ShareIcons
+        <ChartShareIcons
+          title={title}
           url={site + infographicPath(snapshot.day, graphic)}
-          text={title + " | Vibe Code Index"}
-          label={"Share " + title}
+          imagePath={dataPath({ day: snapshot.day, graphic, format: "png" })}
         />
       </div>
       <p>
@@ -181,6 +182,7 @@ export function CatalogChart({
   const data = capture[key];
   const shown = data.rows.slice(0, limit);
   const isVoteChart = key === "votes";
+  const graphic = catalogGraphicId(key);
 
   return (
     <section className="interactive-chart" id={id} aria-labelledby={id + "-heading"}>
@@ -190,10 +192,10 @@ export function CatalogChart({
       </div>
       <div className="flex flex-wrap items-start justify-between gap-x-4">
         <h3 id={id + "-heading"}>{label}</h3>
-        <ShareIcons
-          url={site + infographicPath(capture.day, catalogGraphicId(key))}
-          text={label + " | Vibe Code Index"}
-          label={"Share " + label}
+        <ChartShareIcons
+          title={label}
+          url={site + infographicPath(capture.day, graphic)}
+          imagePath={dataPath({ day: capture.day, graphic, format: "png" })}
         />
       </div>
       <p>{catalogDescriptions[key]}</p>

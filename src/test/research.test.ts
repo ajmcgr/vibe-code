@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { aggregate, matchUrl } from "@/lib/research/aggregate";
 import { getFeed, ingest } from "@/lib/research/ingest.server";
 import { comparison, feed, type Feed, type Source } from "@/lib/research/model";
+import { publicFeed } from "@/lib/research/public-sources.server";
 import { csv } from "@/lib/research/presentation";
 
 vi.mock("@/lib/research/store.server", () => ({
@@ -151,5 +152,40 @@ describe("Index ingestion", () => {
       false,
     );
     expect(makeDraft).not.toHaveBeenCalled();
+  });
+});
+
+describe("Read-only public source adapters", () => {
+  it("filters launched records and maps the disclosed category without inventing build evidence", async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json(
+        [
+          {
+            id: "8c6d4d0d-33c0-4430-a3fa-243e8d243642",
+            domain_url: "https://source-fixture.example",
+            product_category_map: [{ product_categories: { name: "Design & Creative" } }],
+          },
+        ],
+        { headers: { "Content-Range": "0-0/1" } },
+      ),
+    );
+    const result = await publicFeed("Launch", "sb_publishable_fixture", request);
+    expect(result.products[0]).toMatchObject({
+      categories: ["Design"],
+      aiEvidence: null,
+      tools: [],
+    });
+    const [url, init] = request.mock.calls[0]!;
+    expect(String(url)).toContain("status=eq.launched");
+    expect(init?.method).toBeUndefined();
+  });
+
+  it("rejects an incomplete paginated scan", async () => {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(Response.json([], { headers: { "Content-Range": "*/1" } }));
+    await expect(publicFeed("Launch", "sb_publishable_fixture", request)).rejects.toThrow(
+      /coverage changed/,
+    );
   });
 });

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { editor, signIn, signOut } from "./admin.server";
 import { ingest } from "./ingest.server";
+import { sourceConfigured } from "./public-sources.server";
 import { month, sections, sources } from "./model";
 import { db, editorReports, makeDraft, post, recentSnapshots } from "./store.server";
 
@@ -22,13 +23,7 @@ export const adminStatus = createServerFn({ method: "GET" }).handler(async () =>
     runs: z.array(run).parse(runs),
     reports,
     history,
-    sources: sources.map((source) => {
-      const key = "INDEX_" + source.toUpperCase();
-      return {
-        source,
-        configured: Boolean(process.env[key + "_URL"] && process.env[key + "_TOKEN"]),
-      };
-    }),
+    sources: sources.map((source) => ({ source, configured: sourceConfigured(source) })),
   };
 });
 

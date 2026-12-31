@@ -1,5 +1,6 @@
 import { aggregate } from "./aggregate";
 import { feed, sources, type Source } from "./model";
+import { publicFeed } from "./public-sources.server";
 import { makeDraft, post, recentSnapshots } from "./store.server";
 
 const maxFeedBytes = 32_000_000;
@@ -73,7 +74,10 @@ export async function ingest() {
     if (!last || last.day < day) {
       const load = (source: Source) => {
         const prefix = "INDEX_" + source.toUpperCase();
-        return getFeed(source, process.env[prefix + "_URL"], process.env[prefix + "_TOKEN"]);
+        const url = process.env[prefix + "_URL"];
+        const token = process.env[prefix + "_TOKEN"];
+        const key = process.env[prefix + "_PUBLISHABLE"];
+        return !url && !token && key ? publicFeed(source, key) : getFeed(source, url, token);
       };
       const [launch, rocket] = await Promise.allSettled([load("Launch"), load("Rocket")]);
       if (launch.status === "rejected" || rocket.status === "rejected") {

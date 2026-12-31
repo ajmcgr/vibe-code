@@ -38,7 +38,7 @@ Launch current records marked launched have launch dates reaching back to 25 Nov
    ```
 
    Only the registered machine account can access Index storage through PostgREST. The site checks its editor UUID allowlist independently. Keep the machine account out of that allowlist and keep its password in the hosting secret store.
-2. Configure two HTTPS feeds. Use the audited `research/sources/launch.sql` and `research/sources/rocket.sql` SELECT statements as the feed implementation. Execute each under a dedicated, SELECT-only role that can read those exact projections and columns. Where a view or policy requires elevated access, have the source owner provide a narrow projection that enforces the documented eligibility filter. Return the query’s single `feed` object as JSON. The endpoint must require its own bearer token, use one consistent query snapshot, and return HTTP failure for truncated or incomplete data. Do not expose a privileged database credential or a general SQL API. Source provisioning is outside the website worker.
+2. Configure the Launch and Rocket project publishable keys. The built-in adapters read filtered public fields using GET, page by public record ID and stop on incomplete coverage. They have been tested against both live public APIs. No source deployment is necessary. These point-in-time paginated reads can span multiple database transactions. Use the audited `research/sources/launch.sql` and `research/sources/rocket.sql` statements behind scoped HTTPS endpoints if a transactionally consistent export is needed. For that mode, configure the optional URLs and bearer tokens. Each endpoint must return the query’s single `feed` object and fail for truncated data.
 3. Configure server secrets in the Vibe Code hosting environment. For local development use ignored local configuration. Avoid any variable starting with `VITE_`.
 
 | Server setting | Purpose |
@@ -47,8 +47,9 @@ Launch current records marked launched have launch dates reaching back to 25 Nov
 | `INDEX_SUPABASE_PUBLISHABLE` | Alex project `sb_publishable_…` key for the Data API and Auth |
 | `INDEX_RUNTIME_EMAIL`, `INDEX_RUNTIME_PASSWORD` | Registered Index machine account credentials, server-only |
 | `INDEX_EDITOR_IDS` | Comma-separated UUIDs of invited Supabase Auth editors |
-| `INDEX_LAUNCH_URL`, `INDEX_ROCKET_URL` | HTTPS endpoints for the Launch and Rocket version 1 feeds |
-| `INDEX_LAUNCH_TOKEN`, `INDEX_ROCKET_TOKEN` | Separate bearer tokens, scoped to those endpoints |
+| `INDEX_LAUNCH_PUBLISHABLE`, `INDEX_ROCKET_PUBLISHABLE` | Source project publishable keys for the built-in read-only public adapters |
+| `INDEX_LAUNCH_URL`, `INDEX_ROCKET_URL` | Optional HTTPS endpoints for custom version 1 feeds |
+| `INDEX_LAUNCH_TOKEN`, `INDEX_ROCKET_TOKEN` | Optional bearer tokens scoped to custom endpoints |
 | `INDEX_JOB_TOKEN` | Random scheduler bearer token, at least 32 characters, shared only with the scheduler |
 | `INDEX_PUBLIC_ENABLED` | Set to `true` after validating the initial capture and approving public release |
 
@@ -86,4 +87,4 @@ This example illustrates the contract and contains no research data. Each row ID
 
 Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, branded shareable metric and chart PNGs, report-specific PNG social images, and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. The database grants narrowly scoped table and RPC access enforced by row-level security. Supabase Auth editor sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
 
-Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. Source feed hosting is additional if the platforms cannot serve the feeds on existing infrastructure. [Supabase pricing](https://supabase.com/pricing)
+Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. The built-in public source adapters use the existing Launch and Rocket projects. [Supabase pricing](https://supabase.com/pricing)

@@ -33,7 +33,7 @@ function Home() {
   return (
     <main className="research-index">
       <SiteHero
-        eyebrow="Tracking AI-built software"
+        eyebrow="Tracking vibe coded software"
         title="The Vibe Code Index"
         description="Explore the data behind a new generation of vibe coded software, from the tools people build with to the products they launch and the businesses they create."
       >

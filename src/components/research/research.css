@@ -184,6 +184,9 @@
   padding-block: 1rem;
   border-top: 1px solid var(--line);
 }
+.research-index .research-metric {
+  border-top: 0;
+}
 .research-metric strong {
   display: block;
   margin: 0.1rem 0;

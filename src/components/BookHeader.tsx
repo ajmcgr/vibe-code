@@ -71,7 +71,7 @@ export function BookHeader({
         className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`grid w-full items-center gap-y-1 px-4 py-3 sm:flex sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
+          className={`grid w-full items-center gap-y-1 px-4 py-3 sm:flex sm:gap-6 sm:pl-6 sm:pr-[clamp(2.5rem,4vw,4.5rem)] sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
         >
           <a
             href={book ? "#top" : "/"}

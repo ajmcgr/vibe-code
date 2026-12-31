@@ -20,7 +20,7 @@ export function ChartShareIcons({
   ...image
 }: { title: string; url: string } & ChartImage) {
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    <div className="mt-2 flex items-center justify-center gap-1">
       {socialPlatforms.map(([platform, Icon]) => (
         <Dialog key={platform}>
           <DialogTrigger
@@ -36,7 +36,7 @@ export function ChartShareIcons({
           </DialogContent>
         </Dialog>
       ))}
-    </span>
+    </div>
   );
 }
 

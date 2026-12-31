@@ -218,15 +218,6 @@ export function GrowthChart({
     );
   return (
     <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
-      {sharePath && (
-        <div className="mb-2 flex justify-end">
-          <ChartShareIcons
-            title={title + " by month"}
-            url={site + sharePath + "#indexed-growth-chart"}
-            downloadImage={download}
-          />
-        </div>
-      )}
       <svg
         viewBox="0 0 640 204"
         role="group"
@@ -302,6 +293,13 @@ export function GrowthChart({
           </tbody>
         </table>
       </details>
+      {sharePath && (
+        <ChartShareIcons
+          title={title + " by month"}
+          url={site + sharePath + "#indexed-growth-chart"}
+          downloadImage={download}
+        />
+      )}
     </figure>
   );
 }

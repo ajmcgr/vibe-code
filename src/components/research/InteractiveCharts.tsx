@@ -134,28 +134,28 @@ export function InteractiveGraphic({
     );
   }
   return (
-    <div className="interactive-chart">
-      <div className="chart-byline">
-        <span>Vibe Code Index · {indexDomain}</span>
-        <time dateTime={snapshot.day}>{date(snapshot.day)} UTC</time>
-      </div>
-      <div className="flex flex-wrap items-start justify-between gap-x-4">
+    <>
+      <div className="interactive-chart">
+        <div className="chart-byline">
+          <span>Vibe Code Index · {indexDomain}</span>
+          <time dateTime={snapshot.day}>{date(snapshot.day)} UTC</time>
+        </div>
         <h3>{title}</h3>
-        <ChartShareIcons
-          title={title}
-          url={site + infographicPath(snapshot.day, graphic)}
-          imagePath={dataPath({ day: snapshot.day, graphic, format: "png" })}
-        />
+        <p>
+          {metric?.method ??
+            (graphic === "overview"
+              ? "Distinct products across all directories, counted once."
+              : "Distinct indexed products assigned to each category.")}
+        </p>
+        {content}
+        <p className="chart-source">Source: {metric?.source ?? indexSourceCredit}</p>
       </div>
-      <p>
-        {metric?.method ??
-          (graphic === "overview"
-            ? "Distinct products across all directories, counted once."
-            : "Distinct indexed products assigned to each category.")}
-      </p>
-      {content}
-      <p className="chart-source">Source: {metric?.source ?? indexSourceCredit}</p>
-    </div>
+      <ChartShareIcons
+        title={title}
+        url={site + infographicPath(snapshot.day, graphic)}
+        imagePath={dataPath({ day: snapshot.day, graphic, format: "png" })}
+      />
+    </>
   );
 }
 
@@ -185,43 +185,43 @@ export function CatalogChart({
   const graphic = catalogGraphicId(key);
 
   return (
-    <section className="interactive-chart" id={id} aria-labelledby={id + "-heading"}>
-      <div className="chart-byline">
-        <span>Vibe Code Index · {indexDomain}</span>
-        <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
-      </div>
-      <div className="flex flex-wrap items-start justify-between gap-x-4">
+    <section id={id} aria-labelledby={id + "-heading"}>
+      <div className="interactive-chart">
+        <div className="chart-byline">
+          <span>Vibe Code Index · {indexDomain}</span>
+          <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
+        </div>
         <h3 id={id + "-heading"}>{label}</h3>
-        <ChartShareIcons
-          title={label}
-          url={site + infographicPath(capture.day, graphic)}
-          imagePath={dataPath({ day: capture.day, graphic, format: "png" })}
-        />
+        <p>{catalogDescriptions[key]}</p>
+        <p className="chart-coverage">
+          {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
+          {isVoteChart ? "a public vote total" : "a label in this chart"}.
+        </p>
+        {isVoteChart ? (
+          <ClickableBars rows={shown} measure="net votes" />
+        ) : (
+          <ClickableBars rows={shown} sample={capture.products} />
+        )}
+        <p className="chart-coverage">
+          Showing {number.format(shown.length)} of {number.format(data.rows.length)}{" "}
+          {isVoteChart ? "ranked products" : "labels"}.
+        </p>
+        {data.rows.length > limit && (
+          <button
+            type="button"
+            className="research-text-link chart-expand"
+            onClick={() => setLimit((count) => count + 25)}
+          >
+            Show {Math.min(25, data.rows.length - limit)} more
+          </button>
+        )}
+        <p className="chart-source">Source: {catalogSource(key)}</p>
       </div>
-      <p>{catalogDescriptions[key]}</p>
-      <p className="chart-coverage">
-        {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
-        {isVoteChart ? "a public vote total" : "a label in this chart"}.
-      </p>
-      {isVoteChart ? (
-        <ClickableBars rows={shown} measure="net votes" />
-      ) : (
-        <ClickableBars rows={shown} sample={capture.products} />
-      )}
-      <p className="chart-coverage">
-        Showing {number.format(shown.length)} of {number.format(data.rows.length)}{" "}
-        {isVoteChart ? "ranked products" : "labels"}.
-      </p>
-      {data.rows.length > limit && (
-        <button
-          type="button"
-          className="research-text-link chart-expand"
-          onClick={() => setLimit((count) => count + 25)}
-        >
-          Show {Math.min(25, data.rows.length - limit)} more
-        </button>
-      )}
-      <p className="chart-source">Source: {catalogSource(key)}</p>
+      <ChartShareIcons
+        title={label}
+        url={site + infographicPath(capture.day, graphic)}
+        imagePath={dataPath({ day: capture.day, graphic, format: "png" })}
+      />
     </section>
   );
 }

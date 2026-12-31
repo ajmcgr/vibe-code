@@ -14,7 +14,7 @@ const sections = [
   { id: "how-to-use", label: "Start here", marker: "→", to: "/index", hash: "how-to-use" },
   { id: "infographics", label: "Infographics", to: "/index", hash: "infographics" },
   { id: "product-data", label: "Product Data", to: "/index", hash: "product-data" },
-  { id: "directories", label: "App Stores/Directories", to: "/index", hash: "directories" },
+  { id: "directories", label: "Data sources", to: "/index", hash: "directories" },
   { id: "downloads", label: "Download the data", to: "/index", hash: "downloads" },
   { id: "data", label: "Ecosystem growth", to: "/index", hash: "data" },
   { id: "monthly-report", label: "Reports", marker: "↳", to: "/index", hash: "monthly-report" },

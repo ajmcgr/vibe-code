@@ -34,7 +34,7 @@ function Home() {
     <main className="research-index">
       <SiteHero
         eyebrow="Tracking vibe coded software"
-        title="The Vibe Code Index"
+        title="Vibe Code Index"
         description="Explore the data behind a new generation of vibe coded software, from the tools people build with to the products they launch and the businesses they create."
       >
         <div className="mt-10 flex flex-wrap items-start gap-3 sm:gap-4">

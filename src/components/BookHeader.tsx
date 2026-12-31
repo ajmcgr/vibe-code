@@ -4,7 +4,7 @@ import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 
 const PDF = bookPdf.url;
 const navLinkClass =
-  "inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 text-base font-semibold text-foreground transition-colors hover:bg-accent aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+  "inline-flex min-h-11 items-center text-base font-semibold text-foreground underline-offset-4 hover:underline aria-[current=page]:underline";
 export const reviews =
   "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20((%22vibecode%20vibecodebook%22%20OR%20vibecodeindex)%20AND%20alexmacgregor__)&src=typd&f=live";
 
@@ -80,7 +80,7 @@ export function BookHeader({
             Vibe Code
           </a>
           <nav
-            className="flex items-center gap-2.5 whitespace-nowrap sm:gap-3"
+            className="flex items-center gap-5 whitespace-nowrap sm:gap-7"
             aria-label="Main navigation"
           >
             <Link
@@ -90,9 +90,6 @@ export function BookHeader({
             >
               Book
             </Link>
-            <span aria-hidden="true" className="text-muted-foreground">
-              /
-            </span>
             <Link
               to="/index"
               activeOptions={{ exact: false, includeSearch: false }}

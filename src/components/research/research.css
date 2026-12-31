@@ -490,11 +490,17 @@
 .chart-note strong {
   color: var(--chart-ink);
 }
-.interactive-chart .chart-source {
-  border-top: 1px solid var(--chart-line);
+.chart-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  border-top: 1px solid var(--chart-line, var(--line));
   margin-top: 1rem;
   padding-top: 0.7rem;
   font-size: 0.82rem;
+  color: var(--chart-muted, var(--muted));
 }
 .interactive-chart .chart-total {
   display: flex;

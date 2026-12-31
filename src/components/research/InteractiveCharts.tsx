@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ChartShareIcons } from "./ChartShare";
 import { ChartByline } from "./ChartByline";
+import { ChartFooter } from "./ChartFooter";
 import {
   categoryGraphicRows,
   indexedCoverage,
@@ -146,7 +147,7 @@ export function InteractiveGraphic({
               : "Distinct indexed products assigned to each category.")}
         </p>
         {content}
-        <p className="chart-source">Source: {metric?.source ?? indexSourceCredit}</p>
+        <ChartFooter source={metric?.source ?? indexSourceCredit} />
       </div>
       <ChartShareIcons
         title={title}
@@ -210,7 +211,7 @@ export function CatalogChart({
             Show {Math.min(25, data.rows.length - limit)} more
           </button>
         )}
-        <p className="chart-source">Source: {catalogSource(key)}</p>
+        <ChartFooter source={catalogSource(key)} />
       </div>
       <ChartShareIcons
         title={label}

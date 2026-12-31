@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChartShareIcons } from "./ChartShare";
 import { ChartByline } from "./ChartByline";
+import { ChartFooter } from "./ChartFooter";
 import { vibeCodeWordmark } from "@/lib/brand";
 import { DatasetDownloads } from "./Shareable";
 import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
@@ -42,7 +43,8 @@ function shareImage(
   lines.forEach((line, i) => ctx.fillText(line, 64, 231 + i * 48, 1072));
   draw?.(ctx);
   ctx.font = "22px system-ui";
-  ctx.fillText(indexDomain, 64, 574);
+  ctx.textAlign = "right";
+  ctx.fillText(indexDomain, canvas.width - 64, 574);
   const anchor = document.createElement("a");
   anchor.href = canvas.toDataURL("image/png");
   anchor.download = filename + ".png";
@@ -297,6 +299,7 @@ export function GrowthChart({
           </tbody>
         </table>
       </details>
+      <ChartFooter />
       {sharePath && (
         <ChartShareIcons
           title={title + " by month"}

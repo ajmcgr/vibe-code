@@ -36,7 +36,7 @@ function shareImage(
   canvas.height = 630;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.fillStyle = "#fcfbf8";
+  ctx.fillStyle = "#F5F5F7";
   ctx.fillRect(0, 0, 1200, 630);
   ctx.fillStyle = "#315845";
   ctx.fillRect(0, 0, 1200, 9);

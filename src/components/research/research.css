@@ -1,5 +1,6 @@
 .research {
   --paper: var(--background);
+  --chart-background: #f5f5f7;
   --ink: var(--foreground);
   --muted: var(--muted-foreground);
   --line: var(--border);
@@ -213,6 +214,7 @@
   max-width: 48rem;
 }
 .research-chart svg {
+  background: var(--chart-background);
   display: block;
   width: 100%;
 }
@@ -348,7 +350,7 @@
 .infographic-series .infographic-image {
   border: 0;
   border-radius: 0;
-  background: #f7f8f4;
+  background: var(--chart-background);
 }
 .infographic-series .infographic-caption {
   padding-block: 0.7rem 0;
@@ -382,7 +384,7 @@
   --chart-accent: #523abf;
   padding: clamp(1rem, 4vw, 2.65rem);
   color: var(--chart-ink);
-  background: #f7f8f4;
+  background: var(--chart-background);
 }
 .chart-byline {
   display: flex;

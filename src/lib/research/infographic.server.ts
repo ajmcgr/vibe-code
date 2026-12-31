@@ -9,7 +9,7 @@ import {
 import { definitions, type Snapshot } from "./model";
 import { date, number } from "./presentation";
 
-const paper = [247, 248, 244] as const;
+const paper = [245, 245, 247] as const;
 const ink = [21, 38, 52] as const;
 const muted = [71, 85, 94] as const;
 const rule = [209, 217, 215] as const;

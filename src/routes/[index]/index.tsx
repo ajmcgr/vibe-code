@@ -1,3 +1,4 @@
+import { indexWordmark, indexWordmarkStyle } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { CatalogCharts } from "@/components/research/InteractiveCharts";
@@ -34,7 +35,7 @@ function Home() {
     <main className="research-index">
       <SiteHero
         eyebrow="Tracking vibe coded software"
-        title="Vibe Code Index"
+        title={<span style={indexWordmarkStyle}>{indexWordmark.text}</span>}
         description="Explore the data behind a new generation of vibe coded software, from the tools people build with to the products they launch and the businesses they create."
       >
         <div className="mt-10 flex flex-wrap items-start gap-3 sm:gap-4">

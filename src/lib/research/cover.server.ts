@@ -1,5 +1,7 @@
 import { crc32, deflateSync, inflateSync } from "node:zlib";
+import { indexWordmark } from "@/lib/brand";
 import { fonts, glyphs } from "./cover-font.server";
+import { indexWordmarkMask } from "./index-wordmark-art.server";
 
 const coverWidth = 1200;
 const coverHeight = 630;
@@ -25,6 +27,8 @@ function chunk(type: string, data: Uint8Array) {
 
 type Weight = keyof typeof fonts;
 const fontMasks = new Map<Weight, Buffer>();
+const wordmarkAlpha = inflateSync(Buffer.from(indexWordmarkMask.alpha, "base64"));
+const wordmarkInk = parseInt(indexWordmark.color.slice(1, 3), 16);
 
 function maskFor(weight: Weight) {
   let mask = fontMasks.get(weight);
@@ -140,7 +144,43 @@ export function renderGraphic(
       }
     }
   };
-  draw({ rect, text, measure, line });
+  const wordmark: GraphicSurface["wordmark"] = (x, baseline, size) => {
+    const mask = indexWordmarkMask;
+    const scale = size / mask.pixelsPerEm;
+    const top = baseline - mask.baseline * scale;
+    const sample = (column: number, row: number) => {
+      const sourceX = Math.floor((column - x) / scale);
+      const sourceY = Math.floor((row - top) / scale);
+      return sourceX >= 0 && sourceX < mask.width && sourceY >= 0 && sourceY < mask.height
+        ? wordmarkAlpha[sourceY * mask.width + sourceX]! / 255
+        : 0;
+    };
+    for (
+      let row = Math.max(0, Math.floor(top));
+      row < Math.min(height, Math.ceil(top + mask.height * scale));
+      row++
+    ) {
+      for (
+        let column = Math.max(0, Math.floor(x));
+        column < Math.min(width, Math.ceil(x + mask.width * scale));
+        column++
+      ) {
+        const alpha =
+          (sample(column + 0.25, row + 0.25) +
+            sample(column + 0.75, row + 0.25) +
+            sample(column + 0.25, row + 0.75) +
+            sample(column + 0.75, row + 0.75)) /
+          4;
+        if (!alpha) continue;
+        const offset = row * (width * 3 + 1) + 1 + column * 3;
+        for (let channel = offset; channel < offset + 3; channel++) {
+          pixels[channel] = Math.round(pixels[channel]! * (1 - alpha) + wordmarkInk * alpha);
+        }
+      }
+    }
+  };
+
+  draw({ rect, text, measure, line, wordmark });
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -163,6 +203,7 @@ export function measureGraphicText(value: string, scale: number, weight: Weight 
   }, 0);
 }
 export type GraphicSurface = {
+  wordmark: (x: number, baseline: number, size: number) => void;
   rect: (x: number, y: number, width: number, height: number, color: Color) => void;
   text: (
     value: string,
@@ -177,19 +218,19 @@ export type GraphicSurface = {
 };
 
 export function cover(period?: string) {
-  return renderGraphic(({ rect, text }) => {
+  return renderGraphic(({ rect, text, wordmark }) => {
     rect(0, 0, coverWidth, coverHeight, palette[0]);
     for (let i = 0; i < 4; i++) {
       rect(i * 300, 0, 300, 10, palette[4 + i]!);
     }
     rect(72, 486, 1056, 2, palette[3]);
-    if (period) text("VIBE CODE INDEX", 72, 68, 0.66, palette[2]);
     if (period) {
+      wordmark(72, 97, 29);
       text("THE MONTHLY", 72, 151, 1.8, palette[1]);
       text("VIBE CODE REPORT", 72, 242, 1.8, palette[1]);
       text(period.toUpperCase(), 72, 364, 1.12, palette[2]);
     } else {
-      text("THE VIBE CODE INDEX", 72, 191, 1.78, palette[1]);
+      wordmark(72, 273, 78);
       text("TRACKING THE RISE OF AI BUILT SOFTWARE", 72, 329, 0.72, palette[2]);
     }
     text("VIBECODEBOOK.ORG/INDEX", 72, 533, 0.59, palette[1]);

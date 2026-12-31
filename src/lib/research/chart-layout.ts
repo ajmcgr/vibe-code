@@ -1,4 +1,3 @@
-import { vibeCodeWordmark } from "@/lib/brand";
 import {
   chartColors as color,
   chartFormats,
@@ -15,6 +14,7 @@ import { previousMonth } from "./model";
 
 type Weight = "regular" | "bold";
 export type ChartSurface = {
+  wordmark: (x: number, baseline: number, size: number) => void;
   text: (value: string, x: number, y: number, size: number, ink: string, weight?: Weight) => void;
   measure: (value: string, size: number, weight?: Weight) => number;
   rect: (x: number, y: number, width: number, height: number, ink: string) => void;
@@ -261,7 +261,7 @@ export function drawEditorialChart(
   ].flatMap((line) => (line ? wrap(surface, line.trim(), width - 2 * pad, small) : []));
   const footerTop = height - 65 - footer.length * (small + 6);
   surface.rect(0, 0, width, height, color.paper);
-  surface.text(vibeCodeWordmark, pad, 31, 42, color.wordmark, "bold");
+  surface.wordmark(pad, 67, 42);
   rightText(surface, chart.period, width - pad, 45, small + 1);
   surface.rect(pad, 86, width - 2 * pad, 1, color.rule);
   const title = wrap(surface, chart.title, width - 2 * pad, titleSize, "bold");

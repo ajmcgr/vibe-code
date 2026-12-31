@@ -1,17 +1,27 @@
+import { indexWordmark } from "@/lib/brand";
 import { chartFormats, type EditorialChart } from "./chart-design";
 import { drawEditorialChart } from "./chart-layout";
 
-export function downloadDraftChart(chart: EditorialChart) {
+export async function downloadDraftChart(chart: EditorialChart) {
   const canvas = document.createElement("canvas");
   const { width, height } = chartFormats.social;
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) return;
+  await document.fonts.load(`${indexWordmark.weight} 42px Inter`, indexWordmark.text);
   const font = (size: number, weight = "regular") =>
     (weight === "bold" ? "700" : "400") + " " + size + "px Inter, system-ui, sans-serif";
   drawEditorialChart(
     {
+      wordmark(x, baseline, size) {
+        context.save();
+        context.font = `${indexWordmark.weight} ${size}px Inter, system-ui, sans-serif`;
+        context.letterSpacing = `${indexWordmark.tracking * size}px`;
+        context.fillStyle = indexWordmark.color;
+        context.fillText(indexWordmark.text, x, baseline);
+        context.restore();
+      },
       text(value, x, y, size, ink, weight) {
         context.font = font(size, weight);
         context.fillStyle = ink;

@@ -1,3 +1,5 @@
+import { indexWordmark } from "@/lib/brand";
+import { indexWordmarkPath } from "./index-wordmark-art.server";
 import {
   chartFormats,
   orderedRows,
@@ -62,6 +64,8 @@ export function renderEditorialChart(
       (surface) => {
         drawEditorialChart(
           {
+            wordmark: (x, baseline, size) =>
+              surface.wordmark(x * scale, baseline * scale, size * scale),
             rect: (x, y, w, h, ink) =>
               surface.rect(
                 Math.round(x * scale),
@@ -102,6 +106,10 @@ export function renderEditorialChart(
   const n = (value: number) => Number(value.toFixed(2));
   drawEditorialChart(
     {
+      wordmark: (x, baseline, size) =>
+        elements.push(
+          `<g transform="translate(${n(x)} ${n(baseline)}) scale(${size / 1000})" fill="${indexWordmark.color}" role="img" aria-label="${indexWordmark.text}"><path d="${indexWordmarkPath}"/></g>`,
+        ),
       rect: (x, y, w, h, ink) =>
         elements.push(
           `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${ink}"/>`,
@@ -143,5 +151,5 @@ export function renderEditorialChart(
               )
               .join(". ")
           : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description"><title id="title">${xml(chart.title)}</title><desc id="description">${xml([chart.period, chart.measure, chart.coverage, chart.limitation, chart.source, details].filter(Boolean).join(". "))}</desc><g font-family="Inter, system-ui, sans-serif">${elements.join("")}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description"><title id="title">${xml(chart.title)}</title><desc id="description">${xml([indexWordmark.text, chart.period, chart.measure, chart.coverage, chart.limitation, chart.source, details].filter(Boolean).join(". "))}</desc><g font-family="Inter, system-ui, sans-serif">${elements.join("")}</g></svg>`;
 }

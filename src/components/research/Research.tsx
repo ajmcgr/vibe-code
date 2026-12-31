@@ -262,7 +262,7 @@ export function GrowthChart({
               const chart = growthChartSpec(history);
               if (!chart) return;
               const { downloadDraftChart } = await import("@/lib/research/chart-preview");
-              downloadDraftChart(chart);
+              await downloadDraftChart(chart);
             }}
           >
             Download chart PNG

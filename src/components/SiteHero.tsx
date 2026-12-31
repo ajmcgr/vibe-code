@@ -8,7 +8,7 @@ export function SiteHero({
   children,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   description: string;
   topLine?: ReactNode;
   children: ReactNode;

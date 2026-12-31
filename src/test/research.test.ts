@@ -232,6 +232,7 @@ describe("Editorial charts", () => {
       const svg = infographic(capture, "overview", size as ChartFormat, "svg");
       expect(svg).toContain(`width="${width * scale}" height="${height * scale}"`);
       expect(svg).toContain('fill="#f5f5f7"');
+      expect(svg).toContain('aria-label="Vibe Code Index"');
       expect(svg).toContain("Rocket, Launch, Vibe Coded It");
     }
     const captureWithLabel = aggregateCatalog(

@@ -1,6 +1,5 @@
 export const chartColors = {
   paper: "#f5f5f7",
-  wordmark: "#111111",
   ink: "#152634",
   muted: "#495863",
   rule: "#d5d9df",

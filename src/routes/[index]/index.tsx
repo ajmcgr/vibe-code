@@ -91,12 +91,14 @@ function Home() {
           )}
         </section>
         <Directories snapshot={latest} />
-        {latest && (
-          <section className="research-section" id="downloads">
-            <h2>Download the data</h2>
+        <section className="research-section" id="downloads" aria-labelledby="downloads-heading">
+          <h2 id="downloads-heading">Download the data</h2>
+          {latest ? (
             <DatasetDownloads snapshot={latest} />
-          </section>
-        )}
+          ) : (
+            <p>Downloads will appear after the first validated capture.</p>
+          )}
+        </section>
         <section className="research-section" id="data" aria-labelledby="ecosystem">
           <p className="research-kicker">Ecosystem data</p>
           <h2 id="ecosystem">Ecosystem growth</h2>
@@ -156,10 +158,14 @@ function Home() {
             </div>
           )}
         </section>
-        <section className="research-section research-editorial">
+        <section
+          className="research-section research-editorial"
+          id="monthly-report"
+          aria-labelledby="monthly-report-heading"
+        >
           <div>
             <p className="research-kicker">Monthly research</p>
-            <h2>The Monthly Vibe Code Report</h2>
+            <h2 id="monthly-report-heading">The Monthly Vibe Code Report</h2>
             <p>
               {recent
                 ? periodName(recent)

@@ -12,6 +12,7 @@ export const Route = createFileRoute("/index")({ component: Layout });
 
 const sections = [
   { id: "overview", label: "Overview", to: "/index" },
+  { id: "how-to-use", label: "Start here", marker: "→", to: "/index", hash: "how-to-use" },
   { id: "infographics", label: "Infographics", to: "/index", hash: "infographics" },
   { id: "directories", label: "App Stores/Directories", to: "/index", hash: "directories" },
   { id: "downloads", label: "Download the data", to: "/index", hash: "downloads" },
@@ -24,6 +25,7 @@ const sections = [
   },
   { id: "reports", label: "Reports", to: "/index/reports" },
   { id: "methodology", label: "Methodology", to: "/index/methodology" },
+  { id: "about", label: "Author", to: "/index", hash: "about" },
 ] as const satisfies readonly SectionNavItem[];
 
 function Layout() {

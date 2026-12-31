@@ -68,6 +68,14 @@ function Home() {
       </SiteHero>
 
       <div className="research-wrap">
+        <section className="research-section" id="how-to-use" aria-labelledby="start-here-heading">
+          <h2 id="start-here-heading">Start here</h2>
+          <p>
+            The Vibe Code Index tracks products listed across app stores and directories. Use it to
+            see which tools and platforms products use, which categories they fall into, and how the
+            ecosystem changes over time. You can share any infographic or download the data.
+          </p>
+        </section>
         {catalog && (
           <section
             className="research-section"
@@ -198,8 +206,8 @@ function Home() {
             Read the methodology <ArrowUpRight size={16} />
           </Link>
         </section>
-        <section className="research-section">
-          <h2>Understand what’s happening in AI-built software.</h2>
+        <section className="research-section" id="about" aria-labelledby="newsletter-heading">
+          <h2 id="newsletter-heading">Understand what’s happening in AI-built software.</h2>
           <p>Get the latest Vibe Code Index research delivered to your inbox.</p>
           <NewsletterForm />
         </section>

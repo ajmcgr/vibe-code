@@ -26,7 +26,7 @@ const sectionAnchors = sections.map(({ id }) => [id] as const);
 const indexLinks = sections.map((item) => ({ ...item, to: "/index" as const, hash: item.id }));
 
 function Layout() {
-  const { pathname, hash } = useLocation();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const page = pathname.split("/")[2];
   const isIndex = !page;
   const {
@@ -35,7 +35,7 @@ function Layout() {
     barRef,
   } = useBookHeader(isIndex ? sectionAnchors : undefined, isIndex);
   const items = isIndex ? sections : indexLinks;
-  const destination = page === "reports" ? "monthly-report" : page || hash;
+  const destination = page === "reports" ? "monthly-report" : page;
   const active =
     (isIndex && visibleSection) ||
     sections.find(({ id }) => id === destination)?.id ||

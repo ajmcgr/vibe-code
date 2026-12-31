@@ -203,11 +203,10 @@ function Index() {
             <a href="#how-to-use" className="col-span-2 inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 py-3 font-medium transition-colors hover:bg-accent sm:px-6">
               Start reading
             </a>
-            <div className="col-span-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground sm:w-full">
-              <span>Book</span>
-              <span aria-hidden="true" className="text-border">/</span>
+            <div className="col-span-2 text-center text-xs leading-5 text-muted-foreground sm:w-full">
+              <span>#1 Vibe Coding Book applied thousands of indie makers -</span>{" "}
               <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
-                Reviews
+                reviews
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             </div>

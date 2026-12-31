@@ -17,7 +17,7 @@ const sections = [
   { id: "downloads", label: "Download the data", to: "/index", hash: "downloads" },
   { id: "data", label: "Ecosystem growth", to: "/index", hash: "data" },
   { id: "monthly-report", label: "Reports", marker: "↳", to: "/index", hash: "monthly-report" },
-  { id: "methodology", label: "Methodology", marker: "↳", to: "/index/methodology" },
+  { id: "methodology", label: "Methodology", marker: "↳", to: "/index", hash: "methodology" },
   { id: "about", label: "Email", marker: "↳", to: "/index", hash: "about" },
 ] as const satisfies readonly SectionNavItem[];
 

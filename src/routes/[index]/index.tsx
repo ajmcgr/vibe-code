@@ -195,9 +195,13 @@ function Home() {
             </Link>
           </div>
         </section>
-        <section className="research-section research-editorial">
+        <section
+          className="research-section research-editorial"
+          id="methodology"
+          aria-labelledby="methodology-heading"
+        >
           <div>
-            <h2>Methodology</h2>
+            <h2 id="methodology-heading">Methodology</h2>
             <p>
               Read how we define each metric, match products across the directories and decide which
               comparisons to publish.

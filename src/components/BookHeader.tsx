@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 
 const PDF = bookPdf.url;
+const navLinkClass =
+  "inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 text-base font-semibold text-foreground transition-colors hover:bg-accent aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 export const reviews =
   "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20((%22vibecode%20vibecodebook%22%20OR%20vibecodeindex)%20AND%20alexmacgregor__)&src=typd&f=live";
 
@@ -79,38 +80,18 @@ export function BookHeader({
             Vibe Code
           </a>
           <nav
-            className="flex items-center gap-2.5 whitespace-nowrap text-sm font-normal text-header-secondary sm:gap-3"
+            className="flex items-center gap-2.5 whitespace-nowrap sm:gap-3"
             aria-label="Main navigation"
           >
-            <Link
-              to="/"
-              activeOptions={{ exact: true }}
-              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
-            >
+            <Link to="/" activeOptions={{ exact: true }} className={navLinkClass}>
               Book
             </Link>
             <span aria-hidden="true" className="text-muted-foreground">
               /
             </span>
-            <Link
-              to="/index"
-              activeOptions={{ exact: false }}
-              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
-            >
+            <Link to="/index" activeOptions={{ exact: false }} className={navLinkClass}>
               Index
             </Link>
-            <span aria-hidden="true" className="text-muted-foreground">
-              /
-            </span>
-            <a
-              href={reviews}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-10 items-center gap-1 underline-offset-4 hover:underline"
-            >
-              Reviews
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
           </nav>
         </div>
         {children}

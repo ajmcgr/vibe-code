@@ -5,6 +5,7 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
 import { BookHeader, DownloadButton, reviews } from "@/components/BookHeader";
 import { MobileSectionNavigation, SectionNavigation } from "@/components/SectionNavigation";
+import { SiteHero } from "@/components/SiteHero";
 import { useBookHeader } from "@/hooks/use-book-header";
 import { ExternalLink } from "lucide-react";
 
@@ -194,30 +195,25 @@ function Index() {
       <SectionNavigation items={CHAPTER_NAV} active={active} label="Book chapters" />
 
       <main id="top">
-        <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">
-          <div className="mx-auto max-w-[720px]">
-            <div className="text-xs font-medium tracking-[0.18em] text-muted-foreground">FOUNDER PLAYBOOK</div>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">{TITLE}</h1>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">{SUB}</p>
-            <PhaseTimeline />
-            <div className="hero-actions mt-10 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:gap-4">
-              <div className="contents sm:flex sm:flex-col sm:items-center sm:gap-5">
-                <DownloadButton location="hero" />
-                <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <span>Book</span>
-                  <span aria-hidden="true" className="text-border">/</span>
-                  <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
-                    Reviews
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                </div>
+        <SiteHero eyebrow="Founder playbook" title={TITLE} description={SUB}>
+          <PhaseTimeline />
+          <div className="hero-actions mt-10 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:gap-4">
+            <div className="contents sm:flex sm:flex-col sm:items-center sm:gap-5">
+              <DownloadButton location="hero" />
+              <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
+                <span>Book</span>
+                <span aria-hidden="true" className="text-border">/</span>
+                <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
+                  Reviews
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
               </div>
-              <a href="#how-to-use" className="col-start-2 row-start-1 inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 py-3 font-medium transition-colors hover:bg-accent sm:px-6">
-                Start reading
-              </a>
             </div>
+            <a href="#how-to-use" className="col-start-2 row-start-1 inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 py-3 font-medium transition-colors hover:bg-accent sm:px-6">
+              Start reading
+            </a>
           </div>
-        </section>
+        </SiteHero>
 
         <ExpandedPlaybook share={(id, title, label) => (
           <ShareIcons url={`${SITE}/#${id}`} text={`${label}: ${title} — Vibe Coding Apps Playbook`} label="Share this chapter" />

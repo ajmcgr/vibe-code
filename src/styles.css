@@ -197,27 +197,11 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters summary::-webkit-details-marker { display: none; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
-/* Reserve the opening header at each width where its controls wrap.
-   Fixed values prevent a stale measurement from pushing the hero below center. */
-.book-hero {
-  --hero-header-h: 128px;
-  min-height: calc(100svh - var(--hero-header-h));
-  /* Seat the hero lower so the header has room to breathe. */
-  padding-top: 2.5rem;
-  padding-bottom: 0.25rem;
+.site-hero {
+  padding-block: clamp(3rem, 10svh, 6.5rem) clamp(3rem, 8svh, 5.25rem);
 }
-@media (min-width: 640px) {
-  .book-hero {
-    --hero-header-h: 186px;
-    padding-top: 3rem;
-    padding-bottom: 0.75rem;
-  }
-}
-@media (min-width: 768px) { .book-hero { --hero-header-h: 326px; } }
-@media (min-width: 900px) { .book-hero { --hero-header-h: 234px; } }
-@media (min-width: 1024px) { .book-hero { --hero-header-h: 189px; } }
 @media (max-width: 639px) {
-  .book-hero { padding-top: 3rem; padding-bottom: 3rem; }
+  .site-hero { padding-block: 3rem; }
   .hero-actions > span { display: flex; min-width: 0; }
   .hero-actions > span > a { width: 100%; justify-content: center; padding-inline: .75rem; }
   .book-content { font-size: 16px; overflow-wrap: anywhere; }

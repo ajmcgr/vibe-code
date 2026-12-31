@@ -44,7 +44,7 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
-.research h1 {
+.research-hero h1 {
   max-width: 17ch;
   margin: 0;
   font-size: clamp(2.45rem, 6.8vw, 5.2rem);
@@ -121,21 +121,14 @@
 .research-section h3 {
   font-weight: 650;
 }
-.research-index h1 {
-  max-width: none;
-  font-size: var(--text-4xl);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.05;
-  letter-spacing: var(--tracking-tight);
-  overflow-wrap: normal;
+.research-index .site-hero .research-button {
+  min-height: 3rem;
+  padding-inline: 1.25rem;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
 }
-.research-index .research-deck {
-  margin-top: 1.5rem;
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--leading-relaxed);
-  letter-spacing: normal;
-  color: var(--muted);
+.research-index .site-hero .research-freshness {
+  margin-top: 1.25rem;
 }
 .research-index .research-kicker {
   margin-bottom: 0.75rem;
@@ -160,12 +153,6 @@
   letter-spacing: normal;
 }
 @media (min-width: 48rem) {
-  .research-index h1 {
-    font-size: var(--text-6xl);
-  }
-  .research-index .research-deck {
-    font-size: var(--text-xl);
-  }
   .research-index h2 {
     font-size: var(--text-4xl);
     line-height: var(--text-4xl--line-height);

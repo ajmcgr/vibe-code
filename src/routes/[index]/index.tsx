@@ -4,6 +4,7 @@ import { CatalogCharts } from "@/components/research/InteractiveCharts";
 import { Directories, joinIndex } from "@/components/research/Directories";
 import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
+import { SiteHero } from "@/components/SiteHero";
 import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research";
 import { dataPath } from "@/lib/research/infographics";
 import { loadResearch } from "@/lib/research/public.functions";
@@ -33,14 +34,12 @@ function Home() {
 
   return (
     <main className="research-index">
-      <section className="research-hero research-wrap">
-        <h1>The Vibe Code Index</h1>
-        <p className="research-deck">Tracking the rise of AI-built software.</p>
-        <p className="research-intro">
-          Explore the data behind a new generation of software, from the tools people build with to
-          the products they launch and the businesses they create.
-        </p>
-        <div className="research-actions">
+      <SiteHero
+        eyebrow="Tracking the rise of AI-built software."
+        title="The Vibe Code Index"
+        description="Explore the data behind a new generation of software, from the tools people build with to the products they launch and the businesses they create."
+      >
+        <div className="mt-10 flex flex-wrap items-start gap-3 sm:gap-4">
           <a className="research-button primary" href="#infographics">
             Explore infographics <ArrowDown size={16} aria-hidden="true" />
           </a>
@@ -66,7 +65,7 @@ function Home() {
             "Awaiting the first validated data update."
           )}
         </p>
-      </section>
+      </SiteHero>
 
       <div className="research-wrap">
         {catalog && (

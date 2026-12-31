@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { databaseConfig, runtimeToken } from "./supabase.server";
 import { month, previousMonth, report, sections, snapshot, type Snapshot } from "./model";
 
 const snapshotRow = z.object({ payload: snapshot });
@@ -17,21 +18,19 @@ const projection =
   "period,published_at,published_sections,corrections,frozen:index_snapshots!index_reports_snapshot_day_fkey(payload),previous:index_snapshots!index_reports_previous_day_fkey(payload)";
 
 export const configured = () =>
-  Boolean(process.env["INDEX_SUPABASE_URL"] && process.env["INDEX_SUPABASE_SECRET"]);
+  Boolean(
+    databaseConfig() && process.env["INDEX_RUNTIME_EMAIL"] && process.env["INDEX_RUNTIME_PASSWORD"],
+  );
 export const publicEnabled = () => process.env["INDEX_PUBLIC_ENABLED"] === "true";
 
 export async function db(path: string, init: RequestInit = {}) {
-  if (!configured()) throw new Error("Index database is not configured");
-  const url = new URL(process.env["INDEX_SUPABASE_URL"]!);
-  if (url.protocol !== "https:" || !url.hostname.endsWith(".supabase.co")) {
-    throw new Error("Index database must use its Supabase HTTPS endpoint");
-  }
-  const secret = process.env["INDEX_SUPABASE_SECRET"]!;
-  if (!secret.startsWith("sb_secret_")) throw new Error("Use a dedicated Supabase secret key");
+  const config = databaseConfig();
+  if (!config) throw new Error("Index database is not configured");
   const headers = new Headers(init.headers);
-  headers.set("apikey", secret);
+  headers.set("apikey", config.key);
+  headers.set("Authorization", "Bearer " + (await runtimeToken()));
   headers.set("content-type", "application/json");
-  const response = await fetch(new URL("/rest/v1/" + path, url), {
+  const response = await fetch(new URL("/rest/v1/" + path, config.url), {
     ...init,
     headers,
     redirect: "error",

@@ -1,5 +1,27 @@
--- Apply only to the dedicated Index project, never to a source database.
+-- Vibe Code Index storage on the Alex project. Source databases are read-only.
 begin;
+
+
+create schema vibe_index_private;
+revoke all on schema vibe_index_private from public, anon, authenticated, service_role;
+grant usage on schema vibe_index_private to authenticated;
+
+create table vibe_index_private.runtime_identity (
+  singleton boolean primary key default true check (singleton),
+  user_id uuid not null references auth.users(id) on delete cascade
+);
+alter table vibe_index_private.runtime_identity enable row level security;
+revoke all on vibe_index_private.runtime_identity from public, anon, authenticated, service_role;
+grant select on vibe_index_private.runtime_identity to authenticated;
+create policy index_runtime_can_read_own_identity on vibe_index_private.runtime_identity
+  for select to authenticated using (user_id = (select auth.uid()));
+
+create function public.index_runtime_authorized() returns boolean
+language sql stable security invoker set search_path = '' as $$
+  select exists (select 1 from vibe_index_private.runtime_identity where user_id = (select auth.uid()));
+$$;
+revoke all on function public.index_runtime_authorized() from public, anon, authenticated, service_role;
+grant execute on function public.index_runtime_authorized() to authenticated;
 
 create table public.index_snapshots (
   day date primary key,
@@ -43,11 +65,24 @@ alter table public.index_revisions enable row level security;
 
 revoke all on public.index_snapshots, public.index_runs, public.index_reports, public.index_revisions
   from public, anon, authenticated, service_role;
-grant select, insert on public.index_snapshots, public.index_runs, public.index_revisions to service_role;
-grant select, insert on public.index_reports to service_role;
+grant select, insert on public.index_snapshots, public.index_runs, public.index_revisions to authenticated;
+grant select, insert on public.index_reports to authenticated;
 grant update (draft, draft_version, published_at, revised_at, published_sections, corrections)
-  on public.index_reports to service_role;
-grant usage on sequence public.index_runs_id_seq to service_role;
+  on public.index_reports to authenticated;
+grant usage on sequence public.index_runs_id_seq to authenticated;
+
+create policy index_runtime_only on public.index_snapshots
+  for all to authenticated using ((select public.index_runtime_authorized()))
+  with check ((select public.index_runtime_authorized()));
+create policy index_runtime_only on public.index_runs
+  for all to authenticated using ((select public.index_runtime_authorized()))
+  with check ((select public.index_runtime_authorized()));
+create policy index_runtime_only on public.index_reports
+  for all to authenticated using ((select public.index_runtime_authorized()))
+  with check ((select public.index_runtime_authorized()));
+create policy index_runtime_only on public.index_revisions
+  for all to authenticated using ((select public.index_runtime_authorized()))
+  with check ((select public.index_runtime_authorized()));
 
 create function public.index_create_draft(p_period date, p_sections jsonb) returns boolean
 language plpgsql security invoker set search_path = '' as $$
@@ -55,6 +90,7 @@ declare
   selected_day date := (p_period + interval '1 month - 1 day')::date;
   baseline_day date := p_period - 1;
 begin
+  if not public.index_runtime_authorized() then raise insufficient_privilege; end if;
   if extract(day from p_period) <> 1 or
      (p_period + interval '1 month')::date > (now() at time zone 'UTC')::date then
     raise exception 'Reporting period is open';
@@ -75,6 +111,7 @@ language plpgsql security invoker set search_path = '' as $$
 declare
   current_report public.index_reports%rowtype;
 begin
+  if not public.index_runtime_authorized() then raise insufficient_privilege; end if;
   select * into current_report from public.index_reports where period = p_period for update;
   if not found or current_report.draft_version <> p_version then
     return false;
@@ -104,8 +141,8 @@ begin
 end $$;
 
 revoke all on function public.index_create_draft(date,jsonb),
-  public.index_edit_report(date,integer,jsonb,text,text,uuid) from public, anon, authenticated;
+  public.index_edit_report(date,integer,jsonb,text,text,uuid) from public, anon, authenticated, service_role;
 grant execute on function public.index_create_draft(date,jsonb),
-  public.index_edit_report(date,integer,jsonb,text,text,uuid) to service_role;
+  public.index_edit_report(date,integer,jsonb,text,text,uuid) to authenticated;
 
 commit;

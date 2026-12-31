@@ -1,6 +1,6 @@
 # Vibe Code Index
 
-Part of the Vibe Code ebook app in `ajmcgr/vibe-code`. The existing TanStack Start SSR deployment builds as a Cloudflare-compatible Nitro worker. The research newsletter uses the ebook’s Beehiiv subscription action. The ebook has no account system, so research editors use invite-only Supabase Auth in the dedicated Index project.
+Part of the Vibe Code ebook app in `ajmcgr/vibe-code`. The existing TanStack Start SSR deployment builds as a Cloudflare-compatible Nitro worker. The research newsletter uses the ebook’s Beehiiv subscription action. The ebook has no account system, so research editors use invite-only Supabase Auth in the existing Alex project.
 
 ## Source audit · 31 December 2026 UTC
 
@@ -29,15 +29,23 @@ Launch current records marked launched have launch dates reaching back to 25 Nov
 
 ## Deployment
 
-1. Select or approve a **dedicated** Supabase project and region. Apply `research/migrations/001_index.sql` to that project only using the Supabase SQL editor or a controlled migration process. Record the applied migration. Keep the default Data API public schema available for the server. The migration revokes anonymous and authenticated access to every Index table and RPC. The index app uses a dedicated server-side secret for PostgREST. Invite editor users manually and disable public signup in the Index project.
+1. Use the existing **Alex** Supabase project at `https://niddlbnuqnyizzkpacaj.supabase.co`. Migration `vibe_code_index` was applied to Alex as `20261231084608`. For a clean installation elsewhere, `research/migrations/001_index.sql` creates the Index tables and a private runtime registration table. The website uses a publishable API key and the short-lived access token of a separate Supabase Auth account. Existing Auth settings remain as configured for Alex. In the Alex dashboard, create and confirm a machine account with a dedicated email and a random password. Use a separate account for editor sign-in. Register the machine account's UUID as the database owner:
+
+   ```sql
+   insert into vibe_index_private.runtime_identity (user_id)
+   values ('REPLACE_WITH_MACHINE_ACCOUNT_UUID')
+   on conflict (singleton) do update set user_id = excluded.user_id;
+   ```
+
+   Only the registered machine account can access Index storage through PostgREST. The site checks its editor UUID allowlist independently. Keep the machine account out of that allowlist and keep its password in the hosting secret store.
 2. Configure two HTTPS feeds. Use the audited `research/sources/launch.sql` and `research/sources/rocket.sql` SELECT statements as the feed implementation. Execute each under a dedicated, SELECT-only role that can read those exact projections and columns. Where a view or policy requires elevated access, have the source owner provide a narrow projection that enforces the documented eligibility filter. Return the query’s single `feed` object as JSON. The endpoint must require its own bearer token, use one consistent query snapshot, and return HTTP failure for truncated or incomplete data. Do not expose a privileged database credential or a general SQL API. Source provisioning is outside the website worker.
 3. Configure server secrets in the Vibe Code hosting environment. For local development use ignored local configuration. Avoid any variable starting with `VITE_`.
 
 | Server setting | Purpose |
 | --- | --- |
-| `INDEX_SUPABASE_URL` | Dedicated Index HTTPS Supabase URL, ending in `.supabase.co` |
-| `INDEX_SUPABASE_SECRET` | Dedicated project `sb_secret_…` key, server-only |
-| `INDEX_SUPABASE_PUBLISHABLE` | Dedicated project `sb_publishable_…` key for server-mediated editor sign-in |
+| `INDEX_SUPABASE_URL` | Alex project URL, `https://niddlbnuqnyizzkpacaj.supabase.co` |
+| `INDEX_SUPABASE_PUBLISHABLE` | Alex project `sb_publishable_…` key for the Data API and Auth |
+| `INDEX_RUNTIME_EMAIL`, `INDEX_RUNTIME_PASSWORD` | Registered Index machine account credentials, server-only |
 | `INDEX_EDITOR_IDS` | Comma-separated UUIDs of invited Supabase Auth editors |
 | `INDEX_LAUNCH_URL`, `INDEX_ROCKET_URL` | HTTPS endpoints for the Launch and Rocket version 1 feeds |
 | `INDEX_LAUNCH_TOKEN`, `INDEX_ROCKET_TOKEN` | Separate bearer tokens, scoped to those endpoints |
@@ -76,6 +84,6 @@ This example illustrates the contract and contains no research data. Each row ID
 
 ### Operations and costs
 
-Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, branded shareable metric and chart PNGs, report-specific PNG social images, and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. Supabase Auth sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
+Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, branded shareable metric and chart PNGs, report-specific PNG social images, and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. The database grants narrowly scoped table and RPC access enforced by row-level security. Supabase Auth editor sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
 
-Supabase Free starts at USD 0/month within limits and may pause inactive projects. A new Pro organisation starts at USD 25/month with one Micro covered. Additional Micro compute in an existing paid organisation starts at about USD 10/month before usage. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. Source feed hosting is additional if the platforms cannot serve the feeds on existing infrastructure. Check the actual organisation plan and hosting limits before approving cost. [Supabase pricing](https://supabase.com/pricing)
+Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. Source feed hosting is additional if the platforms cannot serve the feeds on existing infrastructure. [Supabase pricing](https://supabase.com/pricing)

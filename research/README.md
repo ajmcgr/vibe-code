@@ -88,3 +88,8 @@ This example illustrates the contract and contains no research data. Each row ID
 Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, Excel workbooks and PDF data tables, plus branded PNG infographics with date-specific social links, Open Graph images and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. The database grants narrowly scoped table and RPC access enforced by row-level security. Supabase Auth editor sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
 
 Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. The built-in public source adapters use the existing Launch and Rocket projects. [Supabase pricing](https://supabase.com/pricing)
+
+
+## Launch detail capture
+
+Migration `002_launch_insights.sql` adds a separate date-stamped table in Alex. It uses the same restricted runtime identity and never changes frozen report snapshots. The built-in Launch adapter records searchable technology, tag, product-language, category and platform labels, plus the 50 most upvoted launched products by all-time net votes. Votes are public totals, with no voter records. Coverage is shown per view and a product can contribute to multiple labels. Each latest aggregate data export includes Launch details captured on the same UTC day when available.

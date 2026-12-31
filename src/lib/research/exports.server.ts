@@ -1,4 +1,5 @@
 import { crc32 } from "node:zlib";
+import type { LaunchInsights } from "./launch-data";
 import { type Snapshot } from "./model";
 import { dataRows, date, number } from "./presentation";
 
@@ -48,12 +49,12 @@ function zip(files: Record<string, string>) {
   return Uint8Array.from(Buffer.concat([...parts, ...directory, end]));
 }
 
-export function spreadsheet(snapshot: Snapshot) {
+export function spreadsheet(snapshot: Snapshot, launch?: LaunchInsights | null) {
   const spreadsheetNS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
   const typesNS = "http://schemas.openxmlformats.org/package/2006/content-types";
   const packageNS = "http://schemas.openxmlformats.org/package/2006/relationships";
   const relationshipNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-  const rows = dataRows(snapshot);
+  const rows = dataRows(snapshot, launch);
   const rowXml = rows
     .map((row, i) => {
       const cells = row
@@ -100,7 +101,7 @@ function wrap(text: string, width: number) {
   return lines;
 }
 
-export function dataPdf(snapshot: Snapshot) {
+export function dataPdf(snapshot: Snapshot, launch?: LaunchInsights | null) {
   const body: string[][] = [];
   let page: string[] = [];
   let y = 0;
@@ -121,6 +122,8 @@ export function dataPdf(snapshot: Snapshot) {
   newPage();
   for (const [title, value, sample, , source, evidence, definition, limitations] of dataRows(
     snapshot,
+    launch,
+    12,
   ).slice(1)) {
     const details = wrap(`${source} | ${evidence} | Sample: ${sample}`, 99);
     const notes = wrap(`${definition} ${limitations}`, 99);

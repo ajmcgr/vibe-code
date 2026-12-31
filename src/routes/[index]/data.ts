@@ -3,7 +3,14 @@ import { dataPdf, spreadsheet } from "@/lib/research/exports.server";
 import { infographic } from "@/lib/research/infographic.server";
 import { graphicAvailable, graphicFor } from "@/lib/research/infographics";
 import { csv } from "@/lib/research/presentation";
-import { readReports, readSnapshot, researchHome } from "@/lib/research/store.server";
+import {
+  configured,
+  publicEnabled,
+  readReports,
+  readSnapshot,
+  recentLaunchInsights,
+  researchHome,
+} from "@/lib/research/store.server";
 
 const mediaTypes = {
   csv: "text/csv; charset=utf-8",
@@ -33,6 +40,10 @@ export const Route = createFileRoute("/index/data")({
               : (await researchHome()).latest;
         if (!snapshot) return new Response("No aggregate dataset available", { status: 404 });
 
+        const launch =
+          format !== "png" && period === null && publicEnabled() && configured()
+            ? await recentLaunchInsights(snapshot.day).catch(() => null)
+            : null;
         let content: string | Uint8Array<ArrayBuffer>;
         let suffix = "";
         if (format === "png") {
@@ -43,11 +54,11 @@ export const Route = createFileRoute("/index/data")({
           content = infographic(snapshot, graphic);
           suffix = "-" + graphic;
         } else if (format === "pdf") {
-          content = dataPdf(snapshot);
+          content = dataPdf(snapshot, launch);
         } else if (format === "xlsx") {
-          content = spreadsheet(snapshot);
+          content = spreadsheet(snapshot, launch);
         } else {
-          content = csv(snapshot);
+          content = csv(snapshot, launch);
         }
         const disposition =
           format === "png" && query.get("inline") === "1" ? "inline" : "attachment";

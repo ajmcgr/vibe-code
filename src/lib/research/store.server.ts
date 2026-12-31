@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { launchInsights } from "./launch-data";
 import { databaseConfig, runtimeToken } from "./supabase.server";
 import { month, previousMonth, report, sections, snapshot, type Snapshot } from "./model";
 
@@ -57,6 +58,16 @@ export async function recentSnapshots(limit: number) {
     .map(({ payload }) => payload);
 }
 
+export async function recentLaunchInsights(day?: string) {
+  const params = new URLSearchParams({ select: "payload", order: "day.desc", limit: "1" });
+  if (day) params.set("day", "eq." + day);
+  return (
+    z
+      .array(z.object({ payload: launchInsights }))
+      .parse(await db("index_launch_insights?" + params))[0]?.payload ?? null
+  );
+}
+
 export async function readSnapshot(day: string) {
   if (!publicEnabled() || !configured() || !z.string().date().safeParse(day).success) return null;
   const params = new URLSearchParams({ select: "payload", day: "eq." + day, limit: "1" });
@@ -93,14 +104,20 @@ export async function researchHome() {
     latest: null,
     monthEnd: [] as Snapshot[],
     recent: null,
+    launch: null,
     unavailable: false,
     stale: false,
   };
   if (!publicEnabled() || !configured()) return blank;
   try {
-    const [history, reports] = await Promise.all([recentSnapshots(400), readReports()]);
+    const [history, reports, launch] = await Promise.all([
+      recentSnapshots(400),
+      readReports(),
+      recentLaunchInsights().catch(() => null),
+    ]);
     return {
       latest: history[0] ?? null,
+      launch,
       monthEnd: history
         .filter(({ day }) => new Date(Date.parse(day) + 86_400_000).getUTCDate() === 1)
         .reverse(),

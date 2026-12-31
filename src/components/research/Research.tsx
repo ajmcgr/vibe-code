@@ -151,6 +151,7 @@ export function Breakdown({ rows, total }: { rows: Snapshot["tools"]; total: num
 
 export function GrowthChart({ history }: { history: Snapshot[] }) {
   const [metric, setMetric] = useState<Metric>("indexed");
+  const [pickedDay, setPickedDay] = useState<string>();
   if (history.length < 2)
     return (
       <p className="research-empty">The growth chart will appear after two month-end captures.</p>
@@ -165,6 +166,7 @@ export function GrowthChart({ history }: { history: Snapshot[] }) {
   const firstPoint = data[0];
   const lastPoint = data.at(-1);
   if (!firstPoint || !lastPoint || data.length < 2) return null;
+  const selected = data.find(({ day }) => day === pickedDay) ?? lastPoint;
   const max = Math.max(1, ...data.map(({ amount }) => amount));
   const time = (day: string) => Date.parse(day);
   const first = time(firstPoint.day);
@@ -217,8 +219,8 @@ export function GrowthChart({ history }: { history: Snapshot[] }) {
       </label>
       <svg
         viewBox="0 0 640 204"
-        role="img"
-        aria-label={title + " by month-end capture. Data table follows."}
+        role="group"
+        aria-label={title + " by month-end capture. Choose a point for details."}
       >
         <path d="M24 42V186H616" fill="none" stroke="#aaa79c" />
         <path
@@ -234,13 +236,34 @@ export function GrowthChart({ history }: { history: Snapshot[] }) {
           0
         </text>
         {points.map(({ x, y, day, amount }) => (
-          <circle key={day} cx={x} cy={y} r="4" fill="#315845">
+          <circle
+            key={day}
+            cx={x}
+            cy={y}
+            r={day === selected.day ? 7 : 5}
+            fill={day === selected.day ? "#523abf" : "#207266"}
+            role="button"
+            tabIndex={0}
+            aria-label={date(day) + ": " + number.format(amount)}
+            aria-pressed={day === selected.day}
+            onClick={() => setPickedDay(day)}
+            onKeyDown={(event) => {
+              if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                setPickedDay(day);
+              }
+            }}
+          >
             <title>
               {day}: {number.format(amount)}
             </title>
           </circle>
         ))}
       </svg>
+      <p className="chart-note" aria-live="polite">
+        <strong>{date(selected.day)} UTC</strong> · {number.format(selected.amount)}{" "}
+        {title.toLowerCase()}
+      </p>
       <figcaption className="research-caption">
         Month-end captures from {date(firstPoint.day)} to {date(lastPoint.day)} UTC. Source{" "}
         {definitions[metric].source}.
@@ -285,7 +308,7 @@ export function ReportContent({
   return (
     <article>
       <header className="research-hero">
-        <p className="research-kicker">{preview ? "Editorial preview" : "Vibe Code Research"}</p>
+        {preview && <p className="research-kicker">Editorial preview</p>}
         <h1>The Monthly Vibe Code Report</h1>
         <p className="research-deck">{periodName(period)}</p>
         <p className="research-freshness">

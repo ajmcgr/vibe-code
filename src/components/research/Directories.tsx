@@ -28,9 +28,9 @@ const directories = [
   {
     name: "Vibe Coded It",
     url: "https://vibecodedit.com",
-    file: "vibe-coded-it.webp",
+    file: "vibe-coded-it.png",
     width: 1920,
-    height: 465,
+    height: 384,
     description: "Builder Wall submissions recorded through Launch and included in its totals.",
     count: (snapshot: Snapshot) => snapshot.directories?.vibeCodedIt ?? null,
     unit: "launches included in Launch",

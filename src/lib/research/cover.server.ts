@@ -135,7 +135,7 @@ export function cover(period?: string) {
       rect(i * 300, 0, 300, 10, palette[4 + i]!);
     }
     rect(72, 486, 1056, 2, palette[3]);
-    text("VIBE CODE RESEARCH", 72, 68, 0.66, palette[2]);
+    if (period) text("VIBE CODE INDEX", 72, 68, 0.66, palette[2]);
     if (period) {
       text("THE MONTHLY", 72, 151, 1.8, palette[1]);
       text("VIBE CODE REPORT", 72, 242, 1.8, palette[1]);

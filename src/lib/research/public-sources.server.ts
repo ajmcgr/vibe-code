@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { aggregateLaunch } from "./launch-data";
 import { category, feed, type Feed, type Source } from "./model";
 
 const catalog = {
@@ -213,4 +214,60 @@ export function sourceConfigured(source: Source) {
   const url = process.env[prefix + "_URL"];
   const token = process.env[prefix + "_TOKEN"];
   return url || token ? Boolean(url && token) : Boolean(process.env[prefix + "_PUBLISHABLE"]);
+}
+
+const launchDetail = launched.omit({ domain_url: true }).extend({
+  name: z.string(),
+  slug: z.string(),
+  platforms: z.array(z.string()).nullable(),
+  languages: z.array(z.string()).nullable(),
+  product_stack_map: z.array(z.object({ stack_items: z.object({ name: z.string() }).nullable() })),
+  product_tag_map: z.array(z.object({ product_tags: z.object({ name: z.string() }).nullable() })),
+  product_vote_counts: z
+    .union([
+      z.object({ net_votes: z.number().int().nullable() }),
+      z.array(z.object({ net_votes: z.number().int().nullable() })).max(1),
+    ])
+    .nullable(),
+});
+
+export async function publicLaunchInsights(key: string, request = fetch) {
+  if (!/^sb_publishable_[\w-]+$/.test(key)) throw new Error("Launch requires a publishable key");
+  const observedAt = new Date().toISOString();
+  const detail =
+    "id,name,slug,platforms,languages,product_category_map(product_categories(name)),product_stack_map(stack_items(name)),product_tag_map(product_tags(name)),product_vote_counts(net_votes)";
+  const rows = await scan(
+    "Launch",
+    key,
+    "public_products",
+    detail,
+    { status: "eq.launched" },
+    launchDetail,
+    ({ id }) => id,
+    "id",
+    request,
+  );
+  return aggregateLaunch(
+    rows.map((row) => ({
+      name: row.name,
+      slug: row.slug,
+      platforms: row.platforms ?? [],
+      languages: row.languages ?? [],
+      technology: row.product_stack_map.flatMap(({ stack_items }) =>
+        stack_items ? [stack_items.name] : [],
+      ),
+      tags: row.product_tag_map.flatMap(({ product_tags }) =>
+        product_tags ? [product_tags.name] : [],
+      ),
+      categories: row.product_category_map.flatMap(({ product_categories }) =>
+        product_categories ? [product_categories.name] : [],
+      ),
+      netVotes:
+        (Array.isArray(row.product_vote_counts)
+          ? row.product_vote_counts[0]
+          : row.product_vote_counts
+        )?.net_votes ?? null,
+    })),
+    observedAt,
+  );
 }

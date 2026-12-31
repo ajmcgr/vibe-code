@@ -1,0 +1,112 @@
+import { z } from "zod";
+
+export const launchDimensions = [
+  { key: "technology", label: "Tech", title: "Technologies used" },
+  { key: "tags", label: "Tags", title: "Most frequent product tags" },
+  { key: "languages", label: "Languages", title: "Product languages" },
+  { key: "categories", label: "Categories", title: "Launch categories" },
+  { key: "platforms", label: "Platforms", title: "Supported platforms" },
+  { key: "votes", label: "Most upvoted", title: "Most upvoted on Launch" },
+] as const;
+
+const count = z.number().int().nonnegative();
+const item = z.object({ label: z.string().min(1).max(140), count });
+const distribution = z.object({ covered: count, labels: count, rows: z.array(item).max(20_000) });
+const ranked = item.extend({ slug: z.string().min(1).max(180) });
+export const launchInsights = z.object({
+  day: z.string().date(),
+  observedAt: z.string().datetime({ offset: true }),
+  products: count,
+  technology: distribution,
+  tags: distribution,
+  languages: distribution,
+  categories: distribution,
+  platforms: distribution,
+  votes: z.object({ covered: count, rows: z.array(ranked).max(50) }),
+});
+export type LaunchInsights = z.infer<typeof launchInsights>;
+
+export type LaunchRow = {
+  name: string;
+  slug: string;
+  technology: string[];
+  tags: string[];
+  languages: string[];
+  categories: string[];
+  platforms: string[];
+  netVotes: number | null;
+};
+
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+const platformNames: Record<string, string> = {
+  web: "Web",
+  ios: "iOS",
+  android: "Android",
+  macos: "macOS",
+  windows: "Windows",
+  hardware: "Hardware",
+};
+
+export function aggregateLaunch(rows: LaunchRow[], observedAt: string): LaunchInsights {
+  const makeDistribution = (
+    key: "technology" | "tags" | "languages" | "categories" | "platforms",
+  ) => {
+    const counts = new Map<string, { label: string; count: number }>();
+    let covered = 0;
+    for (const row of rows) {
+      const unique = new Map<string, string>();
+      for (const value of row[key]) {
+        const label = value.trim();
+        if (!label || label.length > 140) continue;
+        const lower = label.toLowerCase();
+        let display = label;
+        if (key === "platforms" && Object.hasOwn(platformNames, lower))
+          display = platformNames[lower]!;
+        if (key === "languages") {
+          try {
+            display = languageNames.of(lower) ?? label;
+          } catch {
+            display = label;
+          }
+        }
+        const normalized = display.toLowerCase();
+        const prior = unique.get(normalized);
+        if (!prior || (prior === normalized && display !== normalized))
+          unique.set(normalized, display);
+      }
+      if (unique.size) covered++;
+      for (const [id, label] of unique) {
+        const previous = counts.get(id);
+        const preferred =
+          previous && (previous.label !== id || label === id) ? previous.label : label;
+        counts.set(id, { label: preferred, count: (previous?.count ?? 0) + 1 });
+      }
+    }
+    const order = [...counts.values()].sort(
+      (a, b) => b.count - a.count || a.label.localeCompare(b.label),
+    );
+    return { covered, labels: order.length, rows: order.slice(0, 20_000) };
+  };
+  const votes = rows.filter((row) => row.netVotes !== null);
+  return launchInsights.parse({
+    day: observedAt.slice(0, 10),
+    observedAt,
+    products: rows.length,
+    technology: makeDistribution("technology"),
+    tags: makeDistribution("tags"),
+    languages: makeDistribution("languages"),
+    categories: makeDistribution("categories"),
+    platforms: makeDistribution("platforms"),
+    votes: {
+      covered: votes.length,
+      rows: votes
+        .flatMap(({ name, slug, netVotes }) =>
+          netVotes && netVotes > 0 && name.trim() && slug
+            ? [{ label: name.trim().slice(0, 140), slug, count: netVotes }]
+            : [],
+        )
+        .sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug))
+        .slice(0, 50),
+    },
+  });
+}

@@ -1,7 +1,7 @@
 import { aggregate } from "./aggregate";
 import { feed, sources, type Source } from "./model";
-import { publicFeed } from "./public-sources.server";
-import { makeDraft, post, recentSnapshots } from "./store.server";
+import { publicFeed, publicLaunchInsights } from "./public-sources.server";
+import { makeDraft, post, recentLaunchInsights, recentSnapshots } from "./store.server";
 
 const maxFeedBytes = 32_000_000;
 
@@ -103,11 +103,32 @@ export async function ingest() {
         "resolution=ignore-duplicates",
       );
     }
+    const launchKey = process.env["INDEX_LAUNCH_PUBLISHABLE"];
+    let launchInsightsFailed = false;
+    if (launchKey) {
+      try {
+        if (!(await recentLaunchInsights(day))) {
+          const insights = await publicLaunchInsights(launchKey);
+          await post(
+            "index_launch_insights?on_conflict=day",
+            { day: insights.day, payload: insights },
+            "resolution=ignore-duplicates",
+          );
+        }
+      } catch {
+        console.error("Vibe Code Index: Launch directory insights capture failed");
+        launchInsightsFailed = true;
+      }
+    }
     const drafted = await makeDraft();
     const outcome = last?.day === day ? "duplicate" : "ready";
     await post("index_runs", {
       outcome,
-      detail: drafted ? "Monthly draft available" : "No prior month-end snapshot",
+      detail: launchInsightsFailed
+        ? "Launch directory insights unavailable; previous capture retained"
+        : drafted
+          ? "Monthly draft available"
+          : "No prior month-end snapshot",
     });
     return { ok: true as const, outcome, drafted };
   } catch {

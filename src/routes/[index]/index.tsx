@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { LaunchExplorer } from "@/components/research/InteractiveCharts";
 import { Directories, joinIndex } from "@/components/research/Directories";
 import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/index/")({
 });
 
 function Home() {
-  const { latest, monthEnd, recent, unavailable, stale } = Route.useLoaderData();
+  const { latest, monthEnd, recent, launch, unavailable, stale } = Route.useLoaderData();
   const currentMonthEnd = monthEnd.at(-1);
   const fastestCategories = categoryGrowth(currentMonthEnd, monthEnd.at(-2));
   const baseline = currentMonthEnd?.day === latest?.day ? (monthEnd.at(-2) ?? null) : null;
@@ -33,8 +34,7 @@ function Home() {
   return (
     <main>
       <section className="research-hero research-wrap">
-        <p className="research-kicker">Vibe Code Research</p>
-        <h1>The Vibe Code Index.</h1>
+        <h1>The Vibe Code Index</h1>
         <p className="research-deck">Tracking the rise of AI-built software.</p>
         <p className="research-intro">
           Explore the data behind a new generation of software, from the tools people build with to
@@ -44,6 +44,11 @@ function Home() {
           <a className="research-button primary" href="#infographics">
             Explore infographics <ArrowDown size={16} aria-hidden="true" />
           </a>
+          {launch && (
+            <a className="research-button" href="#launch-data">
+              Explore Launch data <ArrowDown size={16} aria-hidden="true" />
+            </a>
+          )}
           <a className="research-button" href={joinIndex}>
             Join the Index <ArrowUpRight size={16} aria-hidden="true" />
           </a>
@@ -64,6 +69,16 @@ function Home() {
       </section>
 
       <div className="research-wrap">
+        {launch && (
+          <section
+            className="research-section"
+            id="launch-data"
+            aria-labelledby="launch-data-heading"
+          >
+            <h2 id="launch-data-heading">Explore Launch data</h2>
+            <LaunchExplorer capture={launch} />
+          </section>
+        )}
         <section
           className="research-section"
           id="infographics"

@@ -16,7 +16,6 @@ function Methodology() {
   return (
     <main className="research-wrap">
       <header className="research-hero">
-        <p className="research-kicker">Vibe Code Research</p>
         <h1>Methodology.</h1>
         <p className="research-deck">How we measure the ecosystem we observe.</p>
       </header>

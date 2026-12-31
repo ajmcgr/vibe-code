@@ -3,14 +3,12 @@ import { ArrowDownToLine, ArrowUpRight, Link2 } from "lucide-react";
 import {
   dataPath,
   graphicIds,
-  infographicDimensions,
   graphicAvailable,
-  graphicCaption,
-  graphicTitle,
   infographicPath,
   type Graphic,
 } from "@/lib/research/infographics";
 import { date, site } from "@/lib/research/presentation";
+import { InteractiveGraphic } from "./InteractiveCharts";
 import type { Snapshot } from "@/lib/research/model";
 
 export function DatasetDownloads({ snapshot, period }: { snapshot: Snapshot; period?: string }) {
@@ -48,7 +46,6 @@ export function InfographicCard({
   const [copied, setCopied] = useState("");
   const path = infographicPath(snapshot.day, graphic);
   const pageUrl = site + path;
-  const imagePath = dataPath({ day: snapshot.day, format: "png", graphic, inline: true });
   const downloadPath = dataPath({ day: snapshot.day, format: "png", graphic });
   const copyLink = async () => {
     try {
@@ -60,19 +57,7 @@ export function InfographicCard({
   };
   return (
     <figure className="infographic-card">
-      <a
-        href={expanded ? imagePath : path}
-        className="infographic-image"
-        aria-label={expanded ? "Open full-size infographic" : "Share " + graphicTitle(graphic)}
-      >
-        <img
-          src={imagePath}
-          width={infographicDimensions.width}
-          height={infographicDimensions.height}
-          alt={graphicCaption(snapshot, graphic)}
-          loading="lazy"
-        />
-      </a>
+      <InteractiveGraphic snapshot={snapshot} graphic={graphic} />
       <figcaption className="infographic-caption">
         <div className="infographic-controls">
           <a href={downloadPath} className="research-button primary">

@@ -1,3 +1,4 @@
+import { launchDimensions, type LaunchInsights } from "./launch-data";
 import { definitions, metrics, type Snapshot } from "./model";
 
 export const site = "https://vibecodebook.org";
@@ -53,7 +54,7 @@ export function researchHead(
   };
 }
 
-export function dataRows(snapshot: Snapshot) {
+export function dataRows(snapshot: Snapshot, launch?: LaunchInsights | null, printLimit?: number) {
   const rows: (string | number)[][] = [
     [
       "Metric",
@@ -109,13 +110,41 @@ export function dataRows(snapshot: Snapshot) {
       "Launched submissions tagged to the Vibe Coded It campaign.",
       "Included in Launch totals.",
     ]);
+  if (launch) {
+    for (const { key, label } of launchDimensions) {
+      const distribution = launch[key];
+      for (const row of distribution.rows.slice(0, printLimit)) {
+        rows.push([
+          "Launch " + label + " / " + row.label,
+          row.count,
+          launch.products,
+          launch.observedAt,
+          "Launch public directory",
+          key === "votes" ? "Public net votes" : "Attached labels",
+          key === "votes"
+            ? "All-time upvotes minus downvotes."
+            : "Distinct launched products listing this label.",
+          key === "votes"
+            ? "Only products with positive net votes are ranked."
+            : printLimit
+              ? "Labels can overlap. This print view includes up to " +
+                printLimit +
+                " labels per dimension."
+              : "Labels can overlap.",
+        ]);
+      }
+    }
+  }
   return rows;
 }
 
-export function csv(snapshot: Snapshot) {
-  const cell = (value: string | number) => '"' + String(value).replaceAll('"', '""') + '"';
+export function csv(snapshot: Snapshot, launch?: LaunchInsights | null) {
+  const cell = (value: string | number) => {
+    const literal = typeof value === "string" && /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
+    return '"' + String(literal).replaceAll('"', '""') + '"';
+  };
   return (
-    dataRows(snapshot)
+    dataRows(snapshot, launch)
       .map((row) => row.map(cell).join(","))
       .join("\r\n") + "\r\n"
   );

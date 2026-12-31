@@ -5,7 +5,7 @@ import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 
 const PDF = bookPdf.url;
 export const reviews =
-  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20(%22vibecode%20vibecodebook%22%20%20vibecodeindex%22%20AND%20alexmacgregor__)&src=typd&f=live";
+  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20((%22vibecode%20vibecodebook%22%20OR%20vibecodeindex)%20AND%20alexmacgregor__)&src=typd&f=live";
 
 function trackPdfDownload(location: "header" | "hero") {
   window.dataLayer = window.dataLayer || [];

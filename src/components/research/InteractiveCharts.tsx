@@ -4,9 +4,17 @@ import {
   categoryGraphicRows,
   indexedCoverage,
   graphicTitle,
+  catalogGraphicId,
+  catalogSource,
   type Graphic,
 } from "@/lib/research/infographics";
-import { catalogDimensions, type CatalogInsights } from "@/lib/research/catalog-data";
+import {
+  catalogDescriptions,
+  catalogDimensions,
+  catalogPreviewRows,
+  type CatalogDimension,
+  type CatalogInsights,
+} from "@/lib/research/catalog-data";
 import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
 import { captureTime, date, indexDomain, number } from "@/lib/research/presentation";
 
@@ -140,20 +148,6 @@ export function InteractiveGraphic({
   );
 }
 
-type CatalogDimension = (typeof catalogDimensions)[number];
-
-const catalogDescriptions = {
-  technology:
-    "Reported technologies associated with indexed products. A product can use several technologies.",
-  tags: "Public tags attached to indexed products.",
-  languages: "Languages a product supports. These are not programming languages.",
-  categories:
-    "Source categories combined across indexed products. A product can appear in multiple categories.",
-  platforms: "Platforms listed by the products, such as web, iOS and Android.",
-  votes:
-    "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
-};
-
 export function CatalogCharts({ capture }: { capture: CatalogInsights }) {
   return (
     <div className="catalog-charts">
@@ -164,18 +158,19 @@ export function CatalogCharts({ capture }: { capture: CatalogInsights }) {
   );
 }
 
-function CatalogChart({
+export function CatalogChart({
   capture,
   dimension: { key, label },
+  id = catalogGraphicId(key),
 }: {
   capture: CatalogInsights;
   dimension: CatalogDimension;
+  id?: string;
 }) {
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(catalogPreviewRows);
   const data = capture[key];
   const shown = data.rows.slice(0, limit);
   const isVoteChart = key === "votes";
-  const id = "catalog-" + key;
 
   return (
     <section className="interactive-chart" id={id} aria-labelledby={id + "-heading"}>
@@ -189,11 +184,11 @@ function CatalogChart({
         {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
         {isVoteChart ? "a public vote total" : "a label in this chart"}.
       </p>
-      <ClickableBars
-        rows={shown}
-        measure={isVoteChart ? "net votes" : "products"}
-        sample={isVoteChart ? undefined : capture.products}
-      />
+      {isVoteChart ? (
+        <ClickableBars rows={shown} measure="net votes" />
+      ) : (
+        <ClickableBars rows={shown} sample={capture.products} />
+      )}
       <p className="chart-coverage">
         Showing {number.format(shown.length)} of {number.format(data.rows.length)}{" "}
         {isVoteChart ? "ranked products" : "labels"}.
@@ -207,9 +202,7 @@ function CatalogChart({
           Show {Math.min(25, data.rows.length - limit)} more
         </button>
       )}
-      <p className="chart-source">
-        Source: {isVoteChart ? "Launch public net votes" : indexSourceCredit}
-      </p>
+      <p className="chart-source">Source: {catalogSource(key)}</p>
     </section>
   );
 }

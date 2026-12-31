@@ -1,10 +1,24 @@
-import { definitions, type Snapshot } from "./model";
+import { catalogDimensions, type CatalogDimension } from "./catalog-data";
+import { definitions, indexSourceCredit, type Snapshot } from "./model";
 import { date, number } from "./presentation";
 
 export const infographicDimensions = { width: 1200, height: 750 } as const;
 
 export const graphicIds = ["overview", "categories", "indexed", "aiVerified"] as const;
 export type Graphic = (typeof graphicIds)[number];
+type CatalogGraphic = `catalog-${CatalogDimension["key"]}`;
+
+export function catalogGraphicId(key: CatalogDimension["key"]): CatalogGraphic {
+  return `catalog-${key}`;
+}
+
+export function catalogGraphicFor(id: string) {
+  return catalogDimensions.find(({ key }) => catalogGraphicId(key) === id);
+}
+
+export function catalogSource(key: CatalogDimension["key"]) {
+  return key === "votes" ? "Launch public net votes" : indexSourceCredit;
+}
 
 export function graphicFor(id: string): Graphic | undefined {
   return graphicIds.find((value) => value === id);
@@ -28,14 +42,14 @@ export function graphicAvailable(snapshot: Snapshot, graphic: Graphic) {
   return snapshot.metrics[graphic].value !== null;
 }
 
-export function infographicPath(day: string, graphic: Graphic) {
+export function infographicPath(day: string, graphic: Graphic | CatalogGraphic) {
   return "/index/infographics/" + day + "/" + graphic;
 }
 
 export function dataPath(params: {
   day?: string;
   period?: string;
-  graphic?: Graphic;
+  graphic?: Graphic | CatalogGraphic;
   format?: "csv" | "xlsx" | "pdf" | "png";
   inline?: boolean;
 }) {

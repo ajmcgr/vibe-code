@@ -10,6 +10,20 @@ export const catalogDimensions = [
   { key: "votes", label: "Most upvoted" },
 ] as const;
 
+export type CatalogDimension = (typeof catalogDimensions)[number];
+export const catalogPreviewRows = 10;
+export const catalogDescriptions = {
+  technology:
+    "Reported technologies associated with indexed products. A product can use several technologies.",
+  tags: "Public tags attached to indexed products.",
+  languages: "Languages a product supports. These are not programming languages.",
+  categories:
+    "Source categories combined across indexed products. A product can appear in multiple categories.",
+  platforms: "Platforms listed by the products, such as web, iOS and Android.",
+  votes:
+    "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
+} satisfies Record<CatalogDimension["key"], string>;
+
 const count = z.number().int().nonnegative();
 const item = z.object({ label: z.string().min(1).max(140), count });
 const distribution = z.object({ covered: count, labels: count, rows: z.array(item).max(20_000) });

@@ -4,8 +4,9 @@ import { getFeed, ingest } from "@/lib/research/ingest.server";
 import { comparison, feed, type Feed, type Source } from "@/lib/research/model";
 import { publicFeed } from "@/lib/research/public-sources.server";
 import { spreadsheet, dataPdf } from "@/lib/research/exports.server";
-import { infographic } from "@/lib/research/infographic.server";
-import { aggregateCatalog, type CatalogRow } from "@/lib/research/catalog-data";
+import { catalogInfographic, infographic } from "@/lib/research/infographic.server";
+import { aggregateCatalog, catalogDimensions, type CatalogRow } from "@/lib/research/catalog-data";
+import { catalogGraphicFor, catalogGraphicId, graphicFor } from "@/lib/research/infographics";
 import { csv } from "@/lib/research/presentation";
 
 vi.mock("@/lib/research/store.server", () => ({
@@ -230,6 +231,24 @@ describe("Combined catalog capture", () => {
     platforms: ["web", "Web"],
     netVotes: 30,
   };
+  it("uses distinct share routes and renders a PNG for every catalog dimension", () => {
+    const capture = aggregateCatalog(
+      [{ ...matched, name: "Long product title ".repeat(8) }],
+      [],
+      now.toISOString(),
+    );
+    for (const dimension of catalogDimensions) {
+      const slug = catalogGraphicId(dimension.key);
+      expect(catalogGraphicFor(slug)).toEqual(dimension);
+      expect(graphicFor(slug)).toBeUndefined();
+      const image = Buffer.from(catalogInfographic(capture, dimension));
+      expect(image.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect(image.readUInt32BE(16)).toBe(1200);
+      expect(image.readUInt32BE(20)).toBe(750);
+    }
+    expect(catalogGraphicFor("categories")).toBeUndefined();
+    expect(graphicFor("categories")).toBe("categories");
+  });
   it("unions labels by matched product and retains metadata for distinct products", () => {
     const capture = aggregateCatalog(
       [

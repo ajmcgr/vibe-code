@@ -74,6 +74,11 @@ export async function readSnapshot(day: string) {
   return z.array(snapshotRow).parse(await db("index_snapshots?" + params))[0]?.payload ?? null;
 }
 
+export async function readCatalogInsights(day: string) {
+  if (!publicEnabled() || !configured() || !z.string().date().safeParse(day).success) return null;
+  return recentCatalogInsights(day);
+}
+
 export async function readReports(period?: string) {
   if (!publicEnabled() || !configured()) return [];
   if (period && !month.safeParse(period).success) return [];

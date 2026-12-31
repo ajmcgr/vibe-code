@@ -2,13 +2,19 @@ import { useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Link2 } from "lucide-react";
 import {
   dataPath,
+  catalogGraphicId,
   graphicIds,
   graphicAvailable,
   infographicPath,
   type Graphic,
 } from "@/lib/research/infographics";
 import { date, site } from "@/lib/research/presentation";
-import { InteractiveGraphic } from "./InteractiveCharts";
+import { CatalogChart, InteractiveGraphic } from "./InteractiveCharts";
+import {
+  catalogDimensions,
+  type CatalogDimension,
+  type CatalogInsights,
+} from "@/lib/research/catalog-data";
 import type { Snapshot } from "@/lib/research/model";
 
 export function DatasetDownloads({ snapshot, period }: { snapshot: Snapshot; period?: string }) {
@@ -34,19 +40,20 @@ export function DatasetDownloads({ snapshot, period }: { snapshot: Snapshot; per
   );
 }
 
+type InfographicData =
+  | { snapshot: Snapshot; graphic: Graphic }
+  | { catalog: CatalogInsights; dimension: CatalogDimension };
+
 export function InfographicCard({
-  snapshot,
-  graphic,
   expanded = false,
-}: {
-  snapshot: Snapshot;
-  graphic: Graphic;
-  expanded?: boolean;
-}) {
+  ...chart
+}: InfographicData & { expanded?: boolean }) {
   const [copied, setCopied] = useState("");
-  const path = infographicPath(snapshot.day, graphic);
+  const day = "catalog" in chart ? chart.catalog.day : chart.snapshot.day;
+  const graphic = "catalog" in chart ? catalogGraphicId(chart.dimension.key) : chart.graphic;
+  const path = infographicPath(day, graphic);
   const pageUrl = site + path;
-  const downloadPath = dataPath({ day: snapshot.day, format: "png", graphic });
+  const downloadPath = dataPath({ day, format: "png", graphic });
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(pageUrl);
@@ -57,7 +64,15 @@ export function InfographicCard({
   };
   return (
     <figure className="infographic-card">
-      <InteractiveGraphic snapshot={snapshot} graphic={graphic} />
+      {"catalog" in chart ? (
+        <CatalogChart
+          capture={chart.catalog}
+          dimension={chart.dimension}
+          id={"infographic-" + graphic}
+        />
+      ) : (
+        <InteractiveGraphic snapshot={chart.snapshot} graphic={chart.graphic} />
+      )}
       <figcaption className="infographic-caption">
         <div className="infographic-controls">
           <a href={downloadPath} className="research-button primary">
@@ -99,14 +114,25 @@ export function InfographicCard({
   );
 }
 
-export function IndexInfographics({ snapshot }: { snapshot: Snapshot }) {
+export function IndexInfographics({
+  snapshot,
+  catalog,
+}: {
+  snapshot: Snapshot | null;
+  catalog: CatalogInsights | null;
+}) {
   return (
     <div className="infographic-series">
-      {graphicIds
-        .filter((graphic) => graphicAvailable(snapshot, graphic))
-        .map((graphic) => (
-          <InfographicCard key={graphic} snapshot={snapshot} graphic={graphic} />
+      {catalog &&
+        catalogDimensions.map((dimension) => (
+          <InfographicCard key={dimension.key} catalog={catalog} dimension={dimension} />
         ))}
+      {snapshot &&
+        graphicIds
+          .filter((graphic) => graphicAvailable(snapshot, graphic))
+          .map((graphic) => (
+            <InfographicCard key={graphic} snapshot={snapshot} graphic={graphic} />
+          ))}
     </div>
   );
 }

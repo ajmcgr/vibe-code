@@ -85,8 +85,8 @@ function Home() {
           aria-labelledby="infographics-heading"
         >
           <h2 id="infographics-heading">Shareable infographics</h2>
-          {latest ? (
-            <IndexInfographics snapshot={latest} />
+          {latest || catalog ? (
+            <IndexInfographics snapshot={latest} catalog={catalog} />
           ) : (
             <p>Infographics will appear after the first validated capture.</p>
           )}

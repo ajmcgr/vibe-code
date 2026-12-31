@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { month } from "./model";
-import { readReports, readSnapshot, researchHome } from "./store.server";
+import { readCatalogInsights, readReports, readSnapshot, researchHome } from "./store.server";
 
 export const loadResearch = createServerFn({ method: "GET" }).handler(() => researchHome());
 export const loadReports = createServerFn({ method: "GET" }).handler(async () => {
@@ -15,3 +15,7 @@ export const loadReport = createServerFn({ method: "GET" })
 export const loadSnapshot = createServerFn({ method: "GET" })
   .validator(z.string())
   .handler(({ data }) => readSnapshot(data));
+
+export const loadCatalogInsights = createServerFn({ method: "GET" })
+  .validator(z.string())
+  .handler(({ data }) => readCatalogInsights(data));

@@ -1,5 +1,7 @@
 import { renderGraphic, type Color, type GraphicSurface } from "./cover.server";
+import { catalogPreviewRows, type CatalogDimension, type CatalogInsights } from "./catalog-data";
 import {
+  catalogSource,
   categoryGraphicRows,
   indexedCoverage,
   graphicTitle,
@@ -69,7 +71,16 @@ function bars(
   rows.forEach((row, i) => {
     const center = Math.round(top + step * (i + 0.5));
     const end = Math.round((row.count / ceiling) * plotWidth);
-    surface.text(row.label, left, center - 20, 0.59, ink, "regular");
+    const labelWidth = x - left - 18;
+    let label = row.label;
+    if (surface.measure(label, 0.59, "regular") > labelWidth) {
+      const characters = Array.from(label);
+      do {
+        characters.pop();
+        label = characters.join("") + "...";
+      } while (surface.measure(label, 0.59, "regular") > labelWidth);
+    }
+    surface.text(label, left, center - 20, 0.59, ink, "regular");
     if (end > 0) surface.rect(x + 1, center - 13, end, 26, row.color);
     if (end === 0) surface.rect(x, center - 2, 4, 4, row.color);
     surface.text(number.format(row.count), x + end + 13, center - 20, 0.6, ink);
@@ -159,41 +170,98 @@ function metricChart(
   );
 }
 
-export function infographic(snapshot: Snapshot, graphic: Graphic) {
+function renderInfographic(
+  day: string,
+  title: string,
+  subtitle: string,
+  source: string,
+  plot: (surface: GraphicSurface) => void,
+) {
   return renderGraphic((surface) => {
     const { rect, text } = surface;
     rect(0, 0, infographicDimensions.width, infographicDimensions.height, paper);
     rect(left, 59, 37, 4, violet);
     text("Vibe Code Index", left + 53, 39, 0.57, ink);
-    alignRight(surface, date(snapshot.day) + " UTC", right, 41, 0.53, muted);
+    alignRight(surface, date(day) + " UTC", right, 41, 0.53, muted);
     rect(left, 97, totalWidth, 1, rule);
 
-    text(graphicTitle(graphic), left, 119, 1.12, ink);
-    const subtitle =
-      graphic === "overview"
-        ? "Distinct products across all directories, counted once."
-        : graphic === "categories"
-          ? "Distinct indexed products assigned to each category"
-          : definitions[graphic].method;
+    text(title, left, 119, 1.12, ink);
     text(subtitle, left, 189, 0.54, muted, "regular");
-
-    if (graphic === "overview") overview(surface, snapshot);
-    else if (graphic === "categories") {
-      const rows = categoryGraphicRows(snapshot).map(({ label, count }, i) => ({
-        label,
-        count,
-        color: i === 0 ? violet : teal,
-      }));
-      bars(surface, rows, { top: 253, bottom: 563, x: 372 });
-      text("Products can be classified in multiple categories.", left, 632, 0.48, muted, "regular");
-    } else metricChart(surface, snapshot, graphic);
-
-    const source =
-      graphic === "overview" || graphic === "categories"
-        ? indexSourceCredit
-        : definitions[graphic].source;
+    plot(surface);
     rect(left, 682, totalWidth, 1, rule);
     text("Source: " + source, left, 696, 0.47, muted, "regular");
     alignRight(surface, indexDomain, right, 696, 0.47, muted);
   }, infographicDimensions);
+}
+
+export function infographic(snapshot: Snapshot, graphic: Graphic) {
+  const definition =
+    graphic === "overview" || graphic === "categories" ? null : definitions[graphic];
+  const subtitle =
+    definition?.method ??
+    (graphic === "overview"
+      ? "Distinct products across all directories, counted once."
+      : "Distinct indexed products assigned to each category");
+  return renderInfographic(
+    snapshot.day,
+    graphicTitle(graphic),
+    subtitle,
+    definition?.source ?? indexSourceCredit,
+    (surface) => {
+      if (graphic === "overview") overview(surface, snapshot);
+      else if (graphic === "categories") {
+        const rows = categoryGraphicRows(snapshot).map(({ label, count }, i) => ({
+          label,
+          count,
+          color: i === 0 ? violet : teal,
+        }));
+        bars(surface, rows, { top: 253, bottom: 563, x: 372 });
+        surface.text(
+          "Products can be classified in multiple categories.",
+          left,
+          632,
+          0.48,
+          muted,
+          "regular",
+        );
+      } else metricChart(surface, snapshot, graphic);
+    },
+  );
+}
+
+export function catalogInfographic(catalog: CatalogInsights, { key, label }: CatalogDimension) {
+  const { rows, covered } = catalog[key];
+  const isVoteChart = key === "votes";
+  const shown = rows.slice(0, catalogPreviewRows);
+  const rankedBy = isVoteChart ? "All-time public net votes" : "Indexed products per label";
+  const coverage =
+    number.format(covered) + " of " + number.format(catalog.products) + " indexed products";
+  const subtitle = rankedBy + " | " + coverage + " with data";
+  return renderInfographic(catalog.day, label, subtitle, catalogSource(key), (surface) => {
+    if (!shown.length) {
+      surface.text("No observations for this chart.", left, 270, 0.59, ink, "regular");
+      return;
+    }
+    bars(
+      surface,
+      shown.map((row) => ({ ...row, color: violet })),
+      {
+        top: 236,
+        bottom: Math.min(610, 236 + shown.length * 60),
+        x: 430,
+      },
+    );
+    surface.text(
+      "Showing " +
+        number.format(shown.length) +
+        " of " +
+        number.format(rows.length) +
+        (isVoteChart ? " ranked products." : " labels."),
+      left,
+      645,
+      0.48,
+      muted,
+      "regular",
+    );
+  });
 }

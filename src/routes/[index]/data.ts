@@ -1,11 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { dataPdf, spreadsheet } from "@/lib/research/exports.server";
-import { infographic } from "@/lib/research/infographic.server";
-import { graphicAvailable, graphicFor } from "@/lib/research/infographics";
+import { catalogInfographic, infographic } from "@/lib/research/infographic.server";
+import {
+  catalogGraphicFor,
+  catalogGraphicId,
+  graphicAvailable,
+  graphicFor,
+} from "@/lib/research/infographics";
 import { csv } from "@/lib/research/presentation";
 import {
   configured,
   publicEnabled,
+  readCatalogInsights,
   readReports,
   readSnapshot,
   recentCatalogInsights,
@@ -18,6 +24,23 @@ const mediaTypes = {
   pdf: "application/pdf",
   png: "image/png",
 };
+
+function download(
+  content: string | Uint8Array<ArrayBuffer>,
+  format: keyof typeof mediaTypes,
+  day: string,
+  suffix: string,
+  inline: boolean,
+) {
+  const disposition = inline ? "inline" : "attachment";
+  return new Response(content, {
+    headers: {
+      "Content-Type": mediaTypes[format],
+      "Content-Disposition": `${disposition}; filename="vibe-code-index-${day}${suffix}.${format}"`,
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
 
 export const Route = createFileRoute("/index/data")({
   server: {
@@ -32,6 +55,22 @@ export const Route = createFileRoute("/index/data")({
         }
         if (period !== null && day !== null)
           return new Response("Choose one date filter", { status: 400 });
+        const graphicId = query.get("graphic") ?? "overview";
+        const inline = format === "png" && query.get("inline") === "1";
+        if (format === "png") {
+          const dimension = catalogGraphicFor(graphicId);
+          if (dimension) {
+            const capture = day === null ? null : await readCatalogInsights(day);
+            if (!capture) return new Response("Infographic unavailable", { status: 404 });
+            return download(
+              catalogInfographic(capture, dimension),
+              format,
+              capture.day,
+              "-" + catalogGraphicId(dimension.key),
+              inline,
+            );
+          }
+        }
         const snapshot =
           period !== null
             ? (await readReports(period))[0]?.frozen
@@ -47,7 +86,7 @@ export const Route = createFileRoute("/index/data")({
         let content: string | Uint8Array<ArrayBuffer>;
         let suffix = "";
         if (format === "png") {
-          const graphic = graphicFor(query.get("graphic") ?? "overview");
+          const graphic = graphicFor(graphicId);
           if (!graphic || !graphicAvailable(snapshot, graphic)) {
             return new Response("Infographic unavailable", { status: 404 });
           }
@@ -60,15 +99,7 @@ export const Route = createFileRoute("/index/data")({
         } else {
           content = csv(snapshot, catalog);
         }
-        const disposition =
-          format === "png" && query.get("inline") === "1" ? "inline" : "attachment";
-        return new Response(content, {
-          headers: {
-            "Content-Type": mediaTypes[format],
-            "Content-Disposition": `${disposition}; filename="vibe-code-index-${snapshot.day}${suffix}.${format}"`,
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
+        return download(content, format, snapshot.day, suffix, inline);
       },
     },
   },

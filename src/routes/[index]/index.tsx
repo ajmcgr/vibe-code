@@ -166,7 +166,7 @@ function Home() {
           </Link>
         </section>
         <section className="research-section" id="about" aria-labelledby="newsletter-heading">
-          <h2 id="newsletter-heading">Get reports by email.</h2>
+          <h2 id="newsletter-heading">Get reports by email</h2>
           <p>Get the latest Vibe Code Index research delivered to your inbox.</p>
           <NewsletterForm />
         </section>

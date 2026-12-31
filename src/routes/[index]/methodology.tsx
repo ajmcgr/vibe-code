@@ -22,16 +22,14 @@ function Methodology() {
       <section className="research-section">
         <h2>Coverage and product identity</h2>
         <p>
-          Launch contributes records marked launched. Vibe Coded It runs its Builder Wall
-          submissions through Launch, and those records are included in Launch counts. Rocket
-          contributes apps that meet its public discovery criteria at the time of capture. We match
-          cross-platform records only when a normalized root URL maps to one record on each source.
-          Ambiguous matches and records without a match remain separate. Shared homepages may still
-          describe different offerings.
+          Rocket contributes apps that meet its public discovery criteria at the time of capture.
+          Launch contributes records marked launched. Vibe Coded It contributes Builder Wall
+          submissions. We match records across feeds only when a normalized root URL maps to one
+          record on each feed. Ambiguous matches and records without a match remain separate. Shared
+          homepages may still describe different offerings.
         </p>
         <p>
-          Counts describe two platforms with common ownership. They measure the products we can
-          observe, with coverage that varies by source and time.
+          Counts measure the products we can observe, with coverage that varies by source and time.
         </p>
       </section>
       <section className="research-section">

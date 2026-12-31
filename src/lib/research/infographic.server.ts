@@ -6,7 +6,7 @@ import {
   infographicDimensions,
   type Graphic,
 } from "./infographics";
-import { definitions, type Snapshot } from "./model";
+import { definitions, indexSourceCredit, type Snapshot } from "./model";
 import { date, indexDomain, number } from "./presentation";
 
 const paper = [245, 245, 247] as const;
@@ -190,7 +190,7 @@ export function infographic(snapshot: Snapshot, graphic: Graphic) {
 
     const source =
       graphic === "overview" || graphic === "categories"
-        ? "Rocket and Launch (including Vibe Coded It)"
+        ? indexSourceCredit
         : definitions[graphic].source;
     rect(left, 682, totalWidth, 1, rule);
     text("Source: " + source, left, 696, 0.47, muted, "regular");

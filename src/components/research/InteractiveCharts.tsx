@@ -7,7 +7,7 @@ import {
   type Graphic,
 } from "@/lib/research/infographics";
 import { catalogDimensions, type CatalogInsights } from "@/lib/research/catalog-data";
-import { definitions, type Snapshot } from "@/lib/research/model";
+import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
 import { captureTime, date, indexDomain, number } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
@@ -135,9 +135,7 @@ export function InteractiveGraphic({
             : "Distinct indexed products assigned to each category.")}
       </p>
       {content}
-      <p className="chart-source">
-        Source: {metric?.source ?? "Rocket and Launch, including Vibe Coded It"}
-      </p>
+      <p className="chart-source">Source: {metric?.source ?? indexSourceCredit}</p>
     </div>
   );
 }
@@ -210,8 +208,7 @@ function CatalogChart({
         </button>
       )}
       <p className="chart-source">
-        Source:{" "}
-        {isVoteChart ? "Launch public net votes" : "Rocket and Launch, including Vibe Coded It"}
+        Source: {isVoteChart ? "Launch public net votes" : indexSourceCredit}
       </p>
     </section>
   );

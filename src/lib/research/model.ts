@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const sources = ["Launch", "Rocket"] as const;
+export const indexSourceCredit = "Rocket, Launch, Vibe Coded It";
 export type Source = (typeof sources)[number];
 export const month = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 export const tool = z.enum([
@@ -61,7 +62,7 @@ export const feed = z
 export const definitions = {
   indexed: {
     title: "Indexed products",
-    source: "Launch + Rocket, including Vibe Coded It through Launch",
+    source: indexSourceCredit,
     method: "Distinct public product records after conservative URL matching.",
     sample: "All eligible source records",
     evidence: "Observed",
@@ -69,7 +70,7 @@ export const definitions = {
   },
   launched: {
     title: "Launch products",
-    source: "Launch, including Vibe Coded It",
+    source: "Launch, Vibe Coded It",
     method: "Public product records currently in launched status.",
     sample: "Eligible Launch records",
     evidence: "Observed",
@@ -109,7 +110,7 @@ export const definitions = {
   },
   aiVerified: {
     title: "Verified AI-built products",
-    source: "Launch + Rocket, including Vibe Coded It through Launch",
+    source: indexSourceCredit,
     method: "Distinct indexed products with source-verified evidence of AI development.",
     sample: "All indexed products",
     evidence: "Verified",

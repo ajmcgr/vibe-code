@@ -1,5 +1,11 @@
 import { catalogDimensions, type CatalogInsights } from "./catalog-data";
-import { definitions, publicMetrics, usesCombinedSample, type Snapshot } from "./model";
+import {
+  definitions,
+  indexSourceCredit,
+  publicMetrics,
+  usesCombinedSample,
+  type Snapshot,
+} from "./model";
 
 export const site = "https://vibecodebook.org";
 export const indexDomain = "vibecodeindex.org";
@@ -105,7 +111,7 @@ export function dataRows(
         row.count,
         snapshot.metrics.indexed.value ?? "",
         snapshot.day,
-        "Launch + Rocket, including Vibe Coded It through Launch",
+        indexSourceCredit,
         "Source labels",
         "Distinct indexed products associated with this label.",
         "Labels can overlap. Source metadata coverage varies.",
@@ -118,7 +124,7 @@ export function dataRows(
       snapshot.directories.vibeCodedIt,
       "",
       snapshot.day,
-      "Vibe Coded It through Launch",
+      "Vibe Coded It",
       "Observed",
       "Launched submissions tagged to the Vibe Coded It campaign.",
       "Included in Launch totals.",
@@ -132,9 +138,7 @@ export function dataRows(
           row.count,
           catalog.products,
           catalog.observedAt,
-          key === "votes"
-            ? "Launch public vote totals"
-            : "Rocket and Launch, including Vibe Coded It",
+          key === "votes" ? "Launch public vote totals" : indexSourceCredit,
           key === "votes" ? "Public net votes" : "Attached labels",
           key === "votes"
             ? "All-time upvotes minus downvotes."

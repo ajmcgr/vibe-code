@@ -5,11 +5,10 @@ import { Directories, joinIndex } from "@/components/research/Directories";
 import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SiteHero } from "@/components/SiteHero";
-import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research";
+import { GrowthChart, Metrics } from "@/components/research/Research";
 import { dataPath } from "@/lib/research/infographics";
 import { loadResearch } from "@/lib/research/public.functions";
-import { categoryGrowth } from "@/lib/research/model";
-import { captureTime, date, number, periodName, researchHead } from "@/lib/research/presentation";
+import { captureTime, periodName, researchHead } from "@/lib/research/presentation";
 
 export const Route = createFileRoute("/index/")({
   loader: () => loadResearch(),
@@ -29,7 +28,6 @@ export const Route = createFileRoute("/index/")({
 function Home() {
   const { latest, monthEnd, recent, catalog, unavailable, stale } = Route.useLoaderData();
   const currentMonthEnd = monthEnd.at(-1);
-  const fastestCategories = categoryGrowth(currentMonthEnd, monthEnd.at(-2));
   const baseline = currentMonthEnd?.day === latest?.day ? (monthEnd.at(-2) ?? null) : null;
 
   return (
@@ -121,49 +119,6 @@ function Home() {
                 ? "Check back for the latest available capture."
                 : "The first validated capture will establish the baseline for these metrics."}
             </p>
-          )}
-        </section>
-        <section className="research-section">
-          <h2>Building tools</h2>
-          <p>
-            Tool counts cover disclosed evidence in the indexed dataset. A product may use several
-            tools.
-          </p>
-          {latest ? (
-            <Breakdown rows={latest.tools} total={latest.metrics.indexed.value ?? 0} />
-          ) : (
-            <p className="research-empty">Tool coverage is pending the first validated capture.</p>
-          )}
-        </section>
-        <section className="research-section">
-          <h2>Product categories</h2>
-          <p>
-            Products can appear in more than one category. Category counts reflect the subject of a
-            product.
-          </p>
-          {latest ? (
-            <Breakdown rows={latest.categories} total={latest.metrics.indexed.value ?? 0} />
-          ) : (
-            <p className="research-empty">
-              Category coverage is pending the first validated capture.
-            </p>
-          )}
-          {!!fastestCategories.length && currentMonthEnd && (
-            <div className="mt-6">
-              <h3>Fastest-growing categories</h3>
-              <p className="research-caption">
-                Changes in product counts between the two month-end captures through{" "}
-                {date(currentMonthEnd.day)} UTC.
-              </p>
-              <ul className="research-list">
-                {fastestCategories.map(({ label, before, count, change }) => (
-                  <li key={label}>
-                    {label} · +{Math.round(change * 100)}% · {number.format(before)} →{" "}
-                    {number.format(count)}
-                  </li>
-                ))}
-              </ul>
-            </div>
           )}
         </section>
         <section

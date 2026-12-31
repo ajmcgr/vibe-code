@@ -581,21 +581,10 @@
   height: 0.2rem;
   margin-bottom: 0.25rem;
 }
-.chart-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.9rem;
-  margin-bottom: 1.25rem;
-}
-.chart-filters button {
-  border-bottom: 2px solid transparent;
-  min-height: 2.5rem;
-  font-size: 0.9rem;
-}
-.chart-filters button:hover,
-.chart-filters button[aria-pressed="true"] {
-  border-color: var(--chart-accent);
-  color: var(--chart-accent);
+.catalog-charts {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: 1.6rem;
 }
 .chart-coverage {
   margin-top: 0.6rem;
@@ -618,19 +607,4 @@
   .chart-legend button {
     padding: 0.35rem;
   }
-}
-.vote-ranking {
-  margin-block: 1.2rem;
-}
-.vote-ranking li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.45rem 1.25rem;
-  padding: 0.65rem 0.35rem;
-  border-bottom: 1px solid var(--chart-line);
-}
-.vote-ranking strong {
-  font-size: 0.87rem;
-  font-variant-numeric: tabular-nums;
 }

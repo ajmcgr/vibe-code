@@ -142,87 +142,77 @@ export function InteractiveGraphic({
   );
 }
 
-export function CatalogExplorer({ capture }: { capture: CatalogInsights }) {
-  const [dimension, setDimension] =
-    useState<(typeof catalogDimensions)[number]["key"]>("technology");
-  const [limit, setLimit] = useState(10);
-  const current = catalogDimensions.find((item) => item.key === dimension)!;
-  const data = capture[dimension];
-  const shown = data.rows.slice(0, limit);
-  const fallback = {
-    technology:
-      "Reported technologies associated with indexed products. A product can use several technologies.",
-    tags: "Public tags attached to indexed products.",
-    languages: "Languages a product supports. These are not programming languages.",
-    categories:
-      "Source categories combined across indexed products. A product can appear in multiple categories.",
-    platforms: "Platforms listed by the products, such as web, iOS and Android.",
-    votes:
-      "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
-  };
+type CatalogDimension = (typeof catalogDimensions)[number];
+
+const catalogDescriptions = {
+  technology:
+    "Reported technologies associated with indexed products. A product can use several technologies.",
+  tags: "Public tags attached to indexed products.",
+  languages: "Languages a product supports. These are not programming languages.",
+  categories:
+    "Source categories combined across indexed products. A product can appear in multiple categories.",
+  platforms: "Platforms listed by the products, such as web, iOS and Android.",
+  votes:
+    "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
+};
+
+export function CatalogCharts({ capture }: { capture: CatalogInsights }) {
   return (
-    <div className="interactive-chart launch-explorer">
+    <div className="catalog-charts">
+      {catalogDimensions.map((dimension) => (
+        <CatalogChart key={dimension.key} capture={capture} dimension={dimension} />
+      ))}
+    </div>
+  );
+}
+
+function CatalogChart({
+  capture,
+  dimension: { key, label },
+}: {
+  capture: CatalogInsights;
+  dimension: CatalogDimension;
+}) {
+  const [limit, setLimit] = useState(10);
+  const data = capture[key];
+  const shown = data.rows.slice(0, limit);
+  const isVoteChart = key === "votes";
+  const id = "catalog-" + key;
+
+  return (
+    <section className="interactive-chart" id={id} aria-labelledby={id + "-heading"}>
       <div className="chart-byline">
         <span>Vibe Code Index</span>
         <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
       </div>
-      <nav className="chart-filters" aria-label="Product data views">
-        {catalogDimensions.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={key === dimension}
-            onClick={() => {
-              setDimension(key);
-              setLimit(10);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      <h3>{current.title}</h3>
-      <p>{fallback[dimension]}</p>
+      <h3 id={id + "-heading"}>{label}</h3>
+      <p>{catalogDescriptions[key]}</p>
       <p className="chart-coverage">
         {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
-        {dimension === "votes" ? "a public vote total" : "a label in this view"}.
+        {isVoteChart ? "a public vote total" : "a label in this chart"}.
       </p>
-      {dimension === "votes" ? (
-        <ol className="vote-ranking" aria-label="Most upvoted products">
-          {capture.votes.rows.slice(0, limit).map((row) => (
-            <li key={row.slug}>
-              <a
-                href={"https://trylaunch.ai/launch/" + encodeURIComponent(row.slug)}
-                className="research-text-link"
-              >
-                {row.label}
-              </a>
-              <strong>{number.format(row.count)} net votes</strong>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <ClickableBars key={dimension} rows={shown} sample={capture.products} />
-      )}
+      <ClickableBars
+        rows={shown}
+        measure={isVoteChart ? "net votes" : "products"}
+        sample={isVoteChart ? undefined : capture.products}
+      />
       <p className="chart-coverage">
         Showing {number.format(shown.length)} of {number.format(data.rows.length)}{" "}
-        {dimension === "votes" ? "ranked products" : "labels"}.
+        {isVoteChart ? "ranked products" : "labels"}.
       </p>
       {data.rows.length > limit && (
         <button
           type="button"
           className="research-text-link chart-expand"
-          onClick={() => setLimit(limit + 25)}
+          onClick={() => setLimit((count) => count + 25)}
         >
           Show {Math.min(25, data.rows.length - limit)} more
         </button>
       )}
       <p className="chart-source">
         Source:{" "}
-        {dimension === "votes"
-          ? "Launch public net votes"
-          : "Rocket and Launch, including Vibe Coded It"}
+        {isVoteChart ? "Launch public net votes" : "Rocket and Launch, including Vibe Coded It"}
       </p>
-    </div>
+    </section>
   );
 }

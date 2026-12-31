@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { CatalogExplorer } from "@/components/research/InteractiveCharts";
+import { CatalogCharts } from "@/components/research/InteractiveCharts";
 import { Directories, joinIndex } from "@/components/research/Directories";
 import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
@@ -76,7 +76,7 @@ function Home() {
             aria-labelledby="product-data-heading"
           >
             <h2 id="product-data-heading">Explore product data</h2>
-            <CatalogExplorer capture={catalog} />
+            <CatalogCharts capture={catalog} />
           </section>
         )}
         <section

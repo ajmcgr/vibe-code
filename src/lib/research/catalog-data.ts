@@ -2,12 +2,12 @@ import { z } from "zod";
 import { groupProducts } from "./aggregate";
 
 export const catalogDimensions = [
-  { key: "technology", label: "Tech", title: "Technologies used" },
-  { key: "tags", label: "Tags", title: "Most frequent product tags" },
-  { key: "languages", label: "Languages", title: "Product languages" },
-  { key: "categories", label: "Categories", title: "Product categories" },
-  { key: "platforms", label: "Platforms", title: "Supported platforms" },
-  { key: "votes", label: "Most upvoted", title: "Most upvoted products" },
+  { key: "technology", label: "Tech" },
+  { key: "tags", label: "Tags" },
+  { key: "languages", label: "Languages" },
+  { key: "categories", label: "Categories" },
+  { key: "platforms", label: "Platforms" },
+  { key: "votes", label: "Most upvoted" },
 ] as const;
 
 const count = z.number().int().nonnegative();

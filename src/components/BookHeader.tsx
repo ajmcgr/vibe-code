@@ -10,8 +10,8 @@ const EPUB = bookEpub.url;
 const BOOK_TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const navLinkClass =
   "inline-flex min-h-11 items-center text-base font-semibold text-foreground underline-offset-4 hover:underline aria-[current=page]:underline";
-export const reviews =
-  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20((%22vibecode%20vibecodebook%22%20OR%20vibecodeindex)%20AND%20alexmacgregor__)&src=typd&f=live";
+const reviewsQuery = '"Alex MacGregor" OR "Vibe Code" OR "Vibe Code Book" OR "Vibe Code Index"';
+export const reviews = `https://x.com/search?q=${encodeURIComponent(reviewsQuery)}&f=live`;
 
 function trackDownload(format: "pdf" | "epub", location: "header" | "hero") {
   window.dataLayer = window.dataLayer || [];

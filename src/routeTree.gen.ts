@@ -17,9 +17,11 @@ import { Route as Char91indexChar93AdminRouteImport } from './routes/[index]/adm
 import { Route as Char91indexChar93DataRouteImport } from './routes/[index]/data'
 import { Route as Char91indexChar93JobRouteImport } from './routes/[index]/job'
 import { Route as Char91indexChar93MethodologyRouteImport } from './routes/[index]/methodology'
+import { Route as Char91indexChar93InfographicsIndexRouteImport } from './routes/[index]/infographics/index'
 import { Route as Char91indexChar93ReportCoverPeriodRouteImport } from './routes/[index]/report-cover/$period'
 import { Route as Char91indexChar93ReportsIndexRouteImport } from './routes/[index]/reports/index'
 import { Route as Char91indexChar93ReportsPeriodRouteImport } from './routes/[index]/reports/$period'
+import { Route as Char91indexChar93InfographicsDayGraphicRouteImport } from './routes/[index]/infographics/$day/$graphic'
 
 const Char91indexChar93RouteRoute = Char91indexChar93RouteRouteImport.update({
   id: '/index',
@@ -62,6 +64,12 @@ const Char91indexChar93MethodologyRoute =
     path: '/methodology',
     getParentRoute: () => Char91indexChar93RouteRoute,
   } as any)
+const Char91indexChar93InfographicsIndexRoute =
+  Char91indexChar93InfographicsIndexRouteImport.update({
+    id: '/infographics/',
+    path: '/infographics/',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
 const Char91indexChar93ReportCoverPeriodRoute =
   Char91indexChar93ReportCoverPeriodRouteImport.update({
     id: '/report-cover/$period',
@@ -80,6 +88,12 @@ const Char91indexChar93ReportsPeriodRoute =
     path: '/reports/$period',
     getParentRoute: () => Char91indexChar93RouteRoute,
   } as any)
+const Char91indexChar93InfographicsDayGraphicRoute =
+  Char91indexChar93InfographicsDayGraphicRouteImport.update({
+    id: '/infographics/$day/$graphic',
+    path: '/infographics/$day/$graphic',
+    getParentRoute: () => Char91indexChar93RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,7 +106,9 @@ export interface FileRoutesByFullPath {
   '/index/': typeof Char91indexChar93IndexRoute
   '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
   '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/infographics/': typeof Char91indexChar93InfographicsIndexRoute
   '/index/reports/': typeof Char91indexChar93ReportsIndexRoute
+  '/index/infographics/$day/$graphic': typeof Char91indexChar93InfographicsDayGraphicRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -104,7 +120,9 @@ export interface FileRoutesByTo {
   '/index': typeof Char91indexChar93IndexRoute
   '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
   '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/infographics': typeof Char91indexChar93InfographicsIndexRoute
   '/index/reports': typeof Char91indexChar93ReportsIndexRoute
+  '/index/infographics/$day/$graphic': typeof Char91indexChar93InfographicsDayGraphicRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -118,7 +136,9 @@ export interface FileRoutesById {
   '/index/': typeof Char91indexChar93IndexRoute
   '/index/report-cover/$period': typeof Char91indexChar93ReportCoverPeriodRoute
   '/index/reports/$period': typeof Char91indexChar93ReportsPeriodRoute
+  '/index/infographics/': typeof Char91indexChar93InfographicsIndexRoute
   '/index/reports/': typeof Char91indexChar93ReportsIndexRoute
+  '/index/infographics/$day/$graphic': typeof Char91indexChar93InfographicsDayGraphicRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -133,7 +153,9 @@ export interface FileRouteTypes {
     | '/index/'
     | '/index/report-cover/$period'
     | '/index/reports/$period'
+    | '/index/infographics/'
     | '/index/reports/'
+    | '/index/infographics/$day/$graphic'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -145,7 +167,9 @@ export interface FileRouteTypes {
     | '/index'
     | '/index/report-cover/$period'
     | '/index/reports/$period'
+    | '/index/infographics'
     | '/index/reports'
+    | '/index/infographics/$day/$graphic'
   id:
     | '__root__'
     | '/'
@@ -158,7 +182,9 @@ export interface FileRouteTypes {
     | '/index/'
     | '/index/report-cover/$period'
     | '/index/reports/$period'
+    | '/index/infographics/'
     | '/index/reports/'
+    | '/index/infographics/$day/$graphic'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -225,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91indexChar93MethodologyRouteImport
       parentRoute: typeof Char91indexChar93RouteRoute
     }
+    '/index/infographics/': {
+      id: '/index/infographics/'
+      path: '/infographics'
+      fullPath: '/index/infographics/'
+      preLoaderRoute: typeof Char91indexChar93InfographicsIndexRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
     '/index/report-cover/$period': {
       id: '/index/report-cover/$period'
       path: '/report-cover/$period'
@@ -246,6 +279,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91indexChar93ReportsPeriodRouteImport
       parentRoute: typeof Char91indexChar93RouteRoute
     }
+    '/index/infographics/$day/$graphic': {
+      id: '/index/infographics/$day/$graphic'
+      path: '/infographics/$day/$graphic'
+      fullPath: '/index/infographics/$day/$graphic'
+      preLoaderRoute: typeof Char91indexChar93InfographicsDayGraphicRouteImport
+      parentRoute: typeof Char91indexChar93RouteRoute
+    }
   }
 }
 
@@ -257,7 +297,9 @@ interface Char91indexChar93RouteRouteChildren {
   Char91indexChar93IndexRoute: typeof Char91indexChar93IndexRoute
   Char91indexChar93ReportCoverPeriodRoute: typeof Char91indexChar93ReportCoverPeriodRoute
   Char91indexChar93ReportsPeriodRoute: typeof Char91indexChar93ReportsPeriodRoute
+  Char91indexChar93InfographicsIndexRoute: typeof Char91indexChar93InfographicsIndexRoute
   Char91indexChar93ReportsIndexRoute: typeof Char91indexChar93ReportsIndexRoute
+  Char91indexChar93InfographicsDayGraphicRoute: typeof Char91indexChar93InfographicsDayGraphicRoute
 }
 
 const Char91indexChar93RouteRouteChildren: Char91indexChar93RouteRouteChildren =
@@ -270,7 +312,11 @@ const Char91indexChar93RouteRouteChildren: Char91indexChar93RouteRouteChildren =
     Char91indexChar93ReportCoverPeriodRoute:
       Char91indexChar93ReportCoverPeriodRoute,
     Char91indexChar93ReportsPeriodRoute: Char91indexChar93ReportsPeriodRoute,
+    Char91indexChar93InfographicsIndexRoute:
+      Char91indexChar93InfographicsIndexRoute,
     Char91indexChar93ReportsIndexRoute: Char91indexChar93ReportsIndexRoute,
+    Char91indexChar93InfographicsDayGraphicRoute:
+      Char91indexChar93InfographicsDayGraphicRoute,
   }
 
 const Char91indexChar93RouteRouteWithChildren =

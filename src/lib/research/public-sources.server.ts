@@ -140,17 +140,21 @@ export async function publicFeed(source: Source, key: string, request = fetch) {
   const observedAt = new Date().toISOString();
   let products: Feed["products"];
   if (source === "Launch") {
-    const rows = await scan(
-      source,
-      key,
-      view,
-      select,
-      query,
-      launched,
-      ({ id }) => id,
-      "id",
-      request,
-    );
+    const [rows, campaign] = await Promise.all([
+      scan(source, key, view, select, query, launched, ({ id }) => id, "id", request),
+      scan(
+        source,
+        key,
+        "products",
+        "id",
+        { status: "eq.launched", campaign: "eq.vibecodedit" },
+        z.object({ id }),
+        ({ id }) => id,
+        "id",
+        request,
+      ).catch(() => null),
+    ]);
+    const campaignIds = campaign && new Set(campaign.map((record) => record.id));
     products = rows.map((row) => ({
       id: row.id,
       url: root(row.domain_url),
@@ -164,6 +168,7 @@ export async function publicFeed(source: Source, key: string, request = fetch) {
       claimed: null,
       domainVerified: null,
       forSale: null,
+      ...(campaignIds ? { vibeCodedIt: campaignIds.has(row.id) } : {}),
     }));
   } else {
     const [rows, listings] = await Promise.all([

@@ -1,23 +1,24 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { BookHeader } from "@/components/BookHeader";
+import { useBookHeader } from "@/hooks/use-book-header";
 import { Sources } from "@/components/research/Research";
 import "@/components/research/research.css";
 
 export const Route = createFileRoute("/index")({ component: Layout });
 
 function Layout() {
+  const { scrolled, barRef } = useBookHeader();
   return (
     <div className="research">
-      <div className="gradient-accent h-1" aria-hidden="true" />
-      <header className="research-header research-wrap">
-        <Link to="/index" className="research-wordmark">
-          Vibe Code <span>Index</span>
+      <BookHeader scrolled={scrolled} barRef={barRef} />
+      <nav className="research-nav research-wrap" aria-label="Index navigation">
+        <Link to="/index" activeOptions={{ exact: true }}>
+          Overview
         </Link>
-        <nav aria-label="Research navigation">
-          <Link to="/">Book</Link>
-          <Link to="/index/reports">Reports</Link>
-          <Link to="/index/methodology">Methodology</Link>
-        </nav>
-      </header>
+        <Link to="/index/infographics">Infographics</Link>
+        <Link to="/index/reports">Reports</Link>
+        <Link to="/index/methodology">Methodology</Link>
+      </nav>
       <Outlet />
       <footer className="research-wrap research-footer">
         <Sources />

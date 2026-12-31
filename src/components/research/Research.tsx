@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { DatasetDownloads } from "./Shareable";
+import { dataPath, infographicPath } from "@/lib/research/infographics";
 import {
   comparison,
   definitions,
@@ -15,9 +17,10 @@ import { date, number, periodName, site } from "@/lib/research/presentation";
 export function Sources() {
   return (
     <p>
-      Powered by ecosystem data from <a href="https://trylaunch.ai">Launch</a> and{" "}
-      <a href="https://tryrocket.ai">Rocket</a>. Vibe Code, Launch and Rocket share common
-      ownership.
+      Research data from <a href="https://tryrocket.ai">Rocket</a>,{" "}
+      <a href="https://trylaunch.ai">Launch</a> and{" "}
+      <a href="https://vibecodedit.com">Vibe Coded It</a>. Learn more about the{" "}
+      <a href="/index#directories">app stores and directories</a>.
     </p>
   );
 }
@@ -102,19 +105,15 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
                 <button type="button" className="text-sm" onClick={copy}>
                   Copy statistic
                 </button>
-                <button
-                  type="button"
-                  className="text-sm"
-                  onClick={() =>
-                    shareImage(
-                      d.title,
-                      [formatted, current.day + " UTC", "Source: " + d.source],
-                      key + "-" + current.day,
-                    )
-                  }
+                <a className="research-text-link text-sm" href={infographicPath(current.day, key)}>
+                  Share infographic
+                </a>
+                <a
+                  className="research-text-link text-sm"
+                  href={dataPath({ day: current.day, graphic: key, format: "png" })}
                 >
-                  Download card
-                </button>
+                  Download PNG
+                </a>
               </div>
             </article>
           );
@@ -312,9 +311,6 @@ export function ReportContent({
             >
               Share on Threads
             </a>
-            <a className="research-text-link" href={`/index/data?period=${period}`}>
-              Download report CSV
-            </a>
           </nav>
         )}
       </header>
@@ -322,6 +318,7 @@ export function ReportContent({
         <h2>Key statistics</h2>
         <p>Captured {date(frozen.day)} UTC.</p>
         <Metrics current={frozen} previous={previous} />
+        {!preview && <DatasetDownloads snapshot={frozen} period={period} />}
         {previous && <GrowthChart history={[previous, frozen]} />}
       </section>
       {edition.sections.map(

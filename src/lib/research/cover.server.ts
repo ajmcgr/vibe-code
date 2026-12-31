@@ -23,11 +23,11 @@ function chunk(type: string, data: Uint8Array) {
   return buffer;
 }
 
-export function cover(period?: string) {
+export function renderGraphic(draw: (surface: GraphicSurface) => void) {
   const pixels = new Uint8Array((width * 3 + 1) * height);
   const mask = inflateSync(Buffer.from(compressedMask, "base64"));
 
-  const rect = (x: number, y: number, w: number, h: number, color: (typeof palette)[number]) => {
+  const rect = (x: number, y: number, w: number, h: number, color: Color) => {
     for (let row = y; row < y + h; row++) {
       let offset = row * (width * 3 + 1) + 1 + x * 3;
       for (let col = 0; col < w; col++) {
@@ -37,23 +37,27 @@ export function cover(period?: string) {
     }
   };
 
-  const text = (
-    value: string,
-    x: number,
-    top: number,
-    scale: number,
-    color: (typeof palette)[number],
-  ) => {
+  const text = (value: string, x: number, top: number, scale: number, color: Color) => {
     for (const letter of value.toUpperCase()) {
       const glyph = glyphs.indexOf(letter);
       if (glyph < 0) continue;
       const advance = widths[glyph] ?? 24;
+      const at = (column: number, row: number) =>
+        column >= 0 && column < 96 && row >= 0 && row < 112
+          ? (mask[(row * glyphs.length + glyph) * 96 + column] ?? 0)
+          : 0;
       for (let y = 0; y < Math.ceil(56 * scale); y++) {
         for (let col = 0; col < Math.ceil(48 * scale); col++) {
-          const alpha =
-            (mask[
-              Math.floor(y / scale) * glyphs.length * 48 + glyph * 48 + Math.floor(col / scale)
-            ] ?? 0) / 255;
+          const sampleX = ((col + 0.5) * 2) / scale - 0.5;
+          const sampleY = ((y + 0.5) * 2) / scale - 0.5;
+          const left = Math.floor(sampleX);
+          const topRow = Math.floor(sampleY);
+          const horizontal = sampleX - left;
+          const vertical = sampleY - topRow;
+          const upper = at(left, topRow) * (1 - horizontal) + at(left + 1, topRow) * horizontal;
+          const lower =
+            at(left, topRow + 1) * (1 - horizontal) + at(left + 1, topRow + 1) * horizontal;
+          const alpha = (upper * (1 - vertical) + lower * vertical) / 255;
           if (!alpha || x + col >= width) continue;
           let offset = (top + y) * (width * 3 + 1) + 1 + (x + col) * 3;
           for (const channel of color) {
@@ -66,22 +70,7 @@ export function cover(period?: string) {
     }
   };
 
-  rect(0, 0, width, height, palette[0]);
-  for (let i = 0; i < 4; i++) {
-    rect(i * 300, 0, 300, 10, palette[4 + i]!);
-  }
-  rect(72, 486, 1056, 2, palette[3]);
-  text("VIBE CODE RESEARCH", 72, 68, 0.66, palette[2]);
-  if (period) {
-    text("THE MONTHLY", 72, 151, 1.8, palette[1]);
-    text("VIBE CODE REPORT", 72, 242, 1.8, palette[1]);
-    text(period, 72, 364, 1.12, palette[2]);
-  } else {
-    text("THE VIBE CODE INDEX", 72, 191, 1.78, palette[1]);
-    text("TRACKING THE RISE OF AI BUILT SOFTWARE", 72, 329, 0.72, palette[2]);
-  }
-  text("VIBECODEBOOK.ORG/INDEX", 72, 533, 0.59, palette[1]);
-
+  draw({ rect, text });
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -94,4 +83,30 @@ export function cover(period?: string) {
     chunk("IEND", new Uint8Array()),
   ]);
   return Uint8Array.from(png);
+}
+
+type Color = readonly [number, number, number];
+type GraphicSurface = {
+  rect: (x: number, y: number, width: number, height: number, color: Color) => void;
+  text: (value: string, x: number, top: number, scale: number, color: Color) => void;
+};
+
+export function cover(period?: string) {
+  return renderGraphic(({ rect, text }) => {
+    rect(0, 0, width, height, palette[0]);
+    for (let i = 0; i < 4; i++) {
+      rect(i * 300, 0, 300, 10, palette[4 + i]!);
+    }
+    rect(72, 486, 1056, 2, palette[3]);
+    text("VIBE CODE RESEARCH", 72, 68, 0.66, palette[2]);
+    if (period) {
+      text("THE MONTHLY", 72, 151, 1.8, palette[1]);
+      text("VIBE CODE REPORT", 72, 242, 1.8, palette[1]);
+      text(period, 72, 364, 1.12, palette[2]);
+    } else {
+      text("THE VIBE CODE INDEX", 72, 191, 1.78, palette[1]);
+      text("TRACKING THE RISE OF AI BUILT SOFTWARE", 72, 329, 0.72, palette[2]);
+    }
+    text("VIBECODEBOOK.ORG/INDEX", 72, 533, 0.59, palette[1]);
+  });
 }

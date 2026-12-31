@@ -1,18 +1,25 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Directories, joinIndex } from "@/components/research/Directories";
+import { DatasetDownloads, FeaturedInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research";
+import { dataPath } from "@/lib/research/infographics";
 import { loadResearch } from "@/lib/research/public.functions";
 import { categoryGrowth } from "@/lib/research/model";
 import { date, number, periodName, researchHead } from "@/lib/research/presentation";
 
 export const Route = createFileRoute("/index/")({
   loader: () => loadResearch(),
-  head: () =>
+  head: ({ loaderData }) =>
     researchHead(
       "/index",
       "Vibe Code Index | Tracking AI-built software",
-      "Research on products, build tools and commercial activity observed across Launch and Rocket.",
+      "Research on products, build tools and commercial activity across Rocket, Launch and Vibe Coded It.",
+      undefined,
+      loaderData?.latest
+        ? dataPath({ day: loaderData.latest.day, format: "png", inline: true })
+        : undefined,
     ),
   component: Home,
 });
@@ -34,21 +41,11 @@ function Home() {
           the products they launch and the businesses they create.
         </p>
         <div className="research-actions">
-          {recent ? (
-            <Link
-              className="research-button primary"
-              to="/index/reports/$period"
-              params={{ period: recent }}
-            >
-              Read the latest report <ArrowUpRight size={16} />
-            </Link>
-          ) : (
-            <Link className="research-button primary" to="/index/reports">
-              Browse reports <ArrowUpRight size={16} />
-            </Link>
-          )}
-          <a className="research-button" href="#data">
-            Explore the data <ArrowDown size={16} />
+          <a className="research-button primary" href="#infographics">
+            Explore infographics <ArrowDown size={16} aria-hidden="true" />
+          </a>
+          <a className="research-button" href={joinIndex}>
+            Join the Index <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
         <p className="research-freshness">
@@ -66,21 +63,40 @@ function Home() {
         </p>
       </section>
 
-      <div id="data" className="research-wrap">
-        <section className="research-section" aria-labelledby="ecosystem">
+      <div className="research-wrap">
+        <section
+          className="research-section"
+          id="infographics"
+          aria-labelledby="infographics-heading"
+        >
+          <h2 id="infographics-heading">Shareable infographics</h2>
+          {latest ? (
+            <FeaturedInfographics snapshot={latest} />
+          ) : (
+            <p>Infographics will appear after the first validated capture.</p>
+          )}
+          <Link className="research-button" to="/index/infographics">
+            Browse all infographics <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </section>
+        <Directories snapshot={latest} />
+        {latest && (
+          <section className="research-section" id="downloads">
+            <h2>Download the data</h2>
+            <DatasetDownloads snapshot={latest} />
+          </section>
+        )}
+        <section className="research-section" id="data" aria-labelledby="ecosystem">
           <p className="research-kicker">Ecosystem data</p>
           <h2 id="ecosystem">Ecosystem growth</h2>
           <p>
-            Coverage reflects eligible products on Launch and Rocket. The dataset includes products
-            with undisclosed build methods.
+            Coverage reflects eligible products on Rocket, Launch and Vibe Coded It. The dataset
+            includes products with undisclosed build methods.
           </p>
           {latest ? (
             <>
               <Metrics current={latest} previous={baseline} />
               <GrowthChart history={monthEnd} />
-              <a href="/index/data" className="research-text-link">
-                Download aggregate CSV
-              </a>
             </>
           ) : (
             <p className="research-empty">
@@ -157,15 +173,25 @@ function Home() {
                 : "The first issue will appear here after editorial review."}
             </p>
           </div>
-          <Link className="research-button" to="/index/reports">
-            Report archive <ArrowUpRight size={16} />
-          </Link>
+          {recent ? (
+            <Link
+              className="research-button"
+              to="/index/reports/$period"
+              params={{ period: recent }}
+            >
+              Read the latest report <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link className="research-button" to="/index/reports">
+              Report archive <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          )}
         </section>
         <section className="research-section research-editorial">
           <div>
             <h2>Methodology</h2>
             <p>
-              Read how we define each metric, match products across the two sources and decide which
+              Read how we define each metric, match products across the directories and decide which
               comparisons to publish.
             </p>
           </div>

@@ -1,19 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { ExpandedPlaybook } from "@/components/ExpandedPlaybook";
 import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
-import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
+import { BookHeader, DownloadButton, reviews } from "@/components/BookHeader";
+import { useBookHeader } from "@/hooks/use-book-header";
 import { List, ChevronDown, ArrowUpRight } from "lucide-react";
 
 const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const SUB =
   "A structured 7-phase path for early-stage founders to go from idea to market, build momentum, and keep growing.";
-const PDF = bookPdf.url;
 const SITE = "https://vibecodebook.org";
-const REVIEWS =
-  "https://x.com/search?q=vibecodebook.org%20OR%20vibecodebook.org%20OR%20(%22vibecode%20vibecodebook%22%20AND%20alexmacgregor__)&src=typd&f=live";
 const OG_IMAGE = `${SITE}/og-cover.png`;
 const SHARE_DESC =
   "A free 7-phase playbook for early-stage founders: idea, build, brand, launch, PR, content and analytics. By Alex MacGregor.";
@@ -182,99 +179,12 @@ function ShareIcons({ url, text, label = "Share this phase" }: { url: string; te
   );
 }
 
-function trackPdfDownload(location: "header" | "hero") {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: "pdf_download",
-    file_name: "Vibe Coding Apps: From Idea to Launch and Beyond.pdf",
-    file_extension: "pdf",
-    download_location: location,
-  });
-}
-
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-  }
-}
-
-function DownloadButton({ size = "md", tone = "primary", location }: { size?: "xs" | "sm" | "md"; tone?: "primary" | "header"; location: "header" | "hero" }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-2 sm:gap-3">
-      <a
-        href={PDF}
-        download="Vibe Coding Apps: From Idea to Launch and Beyond.pdf"
-        data-umami-event="PDF Download"
-        data-umami-event-location={location}
-        onClick={() => trackPdfDownload(location)}
-        className={`inline-flex items-center whitespace-nowrap rounded-button font-medium transition-all duration-300 hover:opacity-85 ${tone === "header" ? "bg-header-secondary text-primary-foreground" : "bg-primary text-primary-foreground"} ${size === "xs" ? "min-h-8 px-2.5 py-1 text-[11px] sm:min-h-9 sm:px-3 sm:text-xs" : size === "sm" ? "min-h-11 px-3 py-2 text-xs sm:px-4 sm:py-1.5 sm:text-sm" : "min-h-11 px-6 py-3 text-base"}`}
-      >
-        Download PDF
-      </a>
-    </span>
-  );
-}
-
-function useActive() {
-  const [active, setActive] = useState<string>("");
-  const [scrolled, setScrolled] = useState(false);
-  const barRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const h = document.documentElement;
-        const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
-        // At the very top show the full color stripe; once scrolled it
-        // becomes the reading-progress bar.
-        if (barRef.current) barRef.current.style.transform = `scaleX(${h.scrollTop < 80 ? 1 : p})`;
-        // Hysteresis: shrink only well past the top, restore near it, so the
-        // header never toggles back and forth mid-scroll (mobile flicker).
-        setScrolled((s) => (h.scrollTop > 80 ? true : h.scrollTop < 30 ? false : s));
-        let cur = "";
-        for (const [id] of CHAPTERS) {
-          const el = document.getElementById(id);
-          if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = id;
-        }
-        setActive(cur);
-      });
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-  return { active, scrolled, barRef };
-}
-
 function Index() {
-  const { active, scrolled, barRef } = useActive();
+  const { active, scrolled, barRef } = useBookHeader(CHAPTERS);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
-      <div ref={barRef} className="gradient-accent fixed inset-x-0 top-0 z-50 h-1 origin-left transition-transform duration-150" style={{ transform: "scaleX(1)" }} />
-      <header className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}>
-        <div className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-3 px-4 py-4 sm:flex sm:flex-wrap sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}>
-          <div className="flex min-w-0 flex-col gap-1">
-            <a href="#top" className={`min-w-0 whitespace-nowrap text-3xl font-bold leading-none text-header sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}>Vibe Code</a>
-            <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">by Alex MacGregor</span>
-          </div>
-          <span className={`ml-auto flex shrink-0 items-center gap-4 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}>
-            <span className="hidden items-center gap-2 text-xs font-medium text-header-secondary sm:flex sm:text-sm">
-              <span>#1 Vibe Coding Book</span>
-              <span aria-hidden="true" className="text-border">/</span>
-              <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
-                See Reviews
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </span>
-            <Link to="/index" className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-header-secondary underline-offset-4 hover:underline">Index</Link>
-            <DownloadButton size="sm" location="header" />
-          </span>
-        </div>
+      <BookHeader book scrolled={scrolled} barRef={barRef}>
         <details className={`mobile-chapters relative border-t lg:hidden ${scrolled ? "border-border" : "border-transparent"}`}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-header-secondary">
             <List className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -289,7 +199,7 @@ function Index() {
             ))}
           </nav>
         </details>
-      </header>
+      </BookHeader>
 
       <nav aria-label="Book chapters" className="fixed left-3 top-[calc(50%+3rem)] z-30 hidden max-h-[calc(100dvh-11rem)] w-32 -translate-y-1/2 overflow-y-auto rounded-lg border border-border bg-background/95 p-1.5 backdrop-blur lg:block">
         <ol>
@@ -317,7 +227,7 @@ function Index() {
                 <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
                   <span>#1 Vibe Coding Book</span>
                   <span aria-hidden="true" className="text-border">/</span>
-                  <a href={REVIEWS} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
+                  <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
                     See Reviews
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </a>

@@ -17,11 +17,17 @@ export const periodName = (value: string) =>
     timeZone: "UTC",
   }).format(new Date(value + "-01T00:00:00Z"));
 
-export function researchHead(path: string, title: string, description: string, period?: string) {
+export function researchHead(
+  path: string,
+  title: string,
+  description: string,
+  period?: string,
+  imagePath?: string,
+) {
   const canonical = site + path;
-  const image = period
-    ? site + "/index/report-cover/" + period
-    : site + "/index/report-cover/current";
+  const image =
+    site +
+    (imagePath ?? (period ? "/index/report-cover/" + period : "/index/report-cover/current"));
   return {
     links: [{ rel: "canonical", href: canonical }],
     meta: [
@@ -47,9 +53,8 @@ export function researchHead(path: string, title: string, description: string, p
   };
 }
 
-export function csv(snapshot: Snapshot) {
-  const cell = (value: string | number) => '"' + String(value).replaceAll('"', '""') + '"';
-  const rows = [
+export function dataRows(snapshot: Snapshot) {
+  const rows: (string | number)[][] = [
     [
       "Metric",
       "Value",
@@ -67,8 +72,8 @@ export function csv(snapshot: Snapshot) {
     const d = definitions[metric];
     rows.push([
       d.title,
-      String(value.value),
-      String(value.sample),
+      value.value,
+      value.sample,
       snapshot.day,
       d.source,
       d.evidence,
@@ -83,15 +88,35 @@ export function csv(snapshot: Snapshot) {
     for (const row of breakdown) {
       rows.push([
         name + " / " + row.label,
-        String(row.count),
-        String(snapshot.metrics.indexed.value ?? ""),
+        row.count,
+        snapshot.metrics.indexed.value ?? "",
         snapshot.day,
-        "Launch + Rocket",
+        "Launch + Rocket, including Vibe Coded It through Launch",
         "Source labels",
         "Distinct indexed products associated with this label.",
         "Labels can overlap. Source metadata coverage varies.",
       ]);
     }
   }
-  return rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";
+  if (snapshot.directories)
+    rows.push([
+      "Vibe Coded It launched products",
+      snapshot.directories.vibeCodedIt,
+      snapshot.metrics.launched.value ?? "",
+      snapshot.day,
+      "Vibe Coded It through Launch",
+      "Observed",
+      "Launched submissions tagged to the Vibe Coded It campaign.",
+      "Included in Launch totals.",
+    ]);
+  return rows;
+}
+
+export function csv(snapshot: Snapshot) {
+  const cell = (value: string | number) => '"' + String(value).replaceAll('"', '""') + '"';
+  return (
+    dataRows(snapshot)
+      .map((row) => row.map(cell).join(","))
+      .join("\r\n") + "\r\n"
+  );
 }

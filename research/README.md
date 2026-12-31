@@ -13,7 +13,7 @@ These are diagnostic point-in-time counts from separately executed queries. A co
 
 ### Supported measures
 
-The first feed versions cover indexed products after conservative matching, launched Launch records, discoverable Rocket records, claimed and domain-verified Rocket apps, approved public sale listings and mapped categories. The methodology page documents counts, evidence class, sampling and known limitations. Raw source IDs, URLs and records are processed in memory and never persisted by the Index. Observed AI tool labels can be accepted by the contract after provenance is verified. The provided source queries leave these labels undisclosed.
+The first feed versions cover indexed products after conservative matching, launched Launch records, discoverable Rocket records, claimed and domain-verified Rocket apps, approved public sale listings and mapped categories. The methodology page documents counts, evidence class, sampling and known limitations. Vibe Coded It submissions are tagged in Launch and included in the Launch cohort. When the public campaign projection is available, each new capture records the campaign subset separately. Raw source IDs, URLs and records are processed in memory and never persisted by the Index. Observed AI tool labels can be accepted by the contract after provenance is verified. The provided source queries leave these labels undisclosed.
 
 | Deferred measures | Evidence or permission needed |
 | --- | --- |
@@ -85,6 +85,6 @@ This example illustrates the contract and contains no research data. Each row ID
 
 ### Operations and costs
 
-Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, branded shareable metric and chart PNGs, report-specific PNG social images, and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. The database grants narrowly scoped table and RPC access enforced by row-level security. Supabase Auth editor sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
+Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrative screens are omitted. The website serves aggregate CSV, Excel workbooks and PDF data tables, plus branded PNG infographics with date-specific social links, Open Graph images and report-specific citation links. The scheduler has a separate credential from editors, and source credentials never enter the browser. The database grants narrowly scoped table and RPC access enforced by row-level security. Supabase Auth editor sessions use a secure, HTTP-only cookie with a short lifetime and an explicit editor allowlist verified server-side.
 
 Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. The built-in public source adapters use the existing Launch and Rocket projects. [Supabase pricing](https://supabase.com/pricing)

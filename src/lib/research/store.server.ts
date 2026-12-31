@@ -57,6 +57,12 @@ export async function recentSnapshots(limit: number) {
     .map(({ payload }) => payload);
 }
 
+export async function readSnapshot(day: string) {
+  if (!publicEnabled() || !configured() || !z.string().date().safeParse(day).success) return null;
+  const params = new URLSearchParams({ select: "payload", day: "eq." + day, limit: "1" });
+  return z.array(snapshotRow).parse(await db("index_snapshots?" + params))[0]?.payload ?? null;
+}
+
 export async function readReports(period?: string) {
   if (!publicEnabled() || !configured()) return [];
   if (period && !month.safeParse(period).success) return [];

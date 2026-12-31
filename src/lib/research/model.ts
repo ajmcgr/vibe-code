@@ -34,6 +34,7 @@ export const product = z
     claimed: z.boolean().nullable(),
     domainVerified: z.boolean().nullable(),
     forSale: z.boolean().nullable(),
+    vibeCodedIt: z.boolean().optional(),
   })
   .strict()
   .refine((row) => !row.tools.length || row.aiEvidence !== null);
@@ -60,7 +61,7 @@ export const feed = z
 export const definitions = {
   indexed: {
     title: "Indexed products",
-    source: "Launch + Rocket",
+    source: "Launch + Rocket, including Vibe Coded It through Launch",
     method: "Distinct public product records after conservative URL matching.",
     sample: "All eligible source records",
     evidence: "Observed",
@@ -68,7 +69,7 @@ export const definitions = {
   },
   launched: {
     title: "Launch products",
-    source: "Launch",
+    source: "Launch, including Vibe Coded It",
     method: "Public product records currently in launched status.",
     sample: "Eligible Launch records",
     evidence: "Observed",
@@ -108,7 +109,7 @@ export const definitions = {
   },
   aiVerified: {
     title: "Verified AI-built products",
-    source: "Launch + Rocket",
+    source: "Launch + Rocket, including Vibe Coded It through Launch",
     method: "Distinct indexed products with source-verified evidence of AI development.",
     sample: "All indexed products",
     evidence: "Verified",
@@ -135,6 +136,7 @@ export const snapshot = z.object({
     forSale: metricValue,
     aiVerified: metricValue,
   }),
+  directories: z.object({ vibeCodedIt: count }).optional(),
   tools: breakdown,
   categories: breakdown,
   warnings: z.array(z.string()),

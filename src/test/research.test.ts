@@ -3,6 +3,8 @@ import { aggregate, matchUrl } from "@/lib/research/aggregate";
 import { getFeed, ingest } from "@/lib/research/ingest.server";
 import { comparison, feed, type Feed, type Source } from "@/lib/research/model";
 import { publicFeed } from "@/lib/research/public-sources.server";
+import { spreadsheet, dataPdf } from "@/lib/research/exports.server";
+import { infographic } from "@/lib/research/infographic.server";
 import { csv } from "@/lib/research/presentation";
 
 vi.mock("@/lib/research/store.server", () => ({
@@ -157,7 +159,7 @@ describe("Index ingestion", () => {
 
 describe("Read-only public source adapters", () => {
   it("filters launched records and maps the disclosed category without inventing build evidence", async () => {
-    const request = vi.fn<typeof fetch>().mockResolvedValue(
+    const request = vi.fn<typeof fetch>().mockImplementation(async () =>
       Response.json(
         [
           {
@@ -174,10 +176,16 @@ describe("Read-only public source adapters", () => {
       categories: ["Design"],
       aiEvidence: null,
       tools: [],
+      vibeCodedIt: true,
     });
     const [url, init] = request.mock.calls[0]!;
     expect(String(url)).toContain("status=eq.launched");
     expect(init?.method).toBeUndefined();
+    expect(String(request.mock.calls[1]?.[0])).toContain("campaign=eq.vibecodedit");
+    const capture = aggregate(result, { ...rocket, observedAt: result.observedAt }, new Date());
+    expect(capture.metrics.indexed.value).toBe(2);
+    expect(capture.directories?.vibeCodedIt).toBe(1);
+    expect(csv(capture)).toContain("Included in Launch totals.");
   });
 
   it("rejects an incomplete paginated scan", async () => {
@@ -187,5 +195,24 @@ describe("Read-only public source adapters", () => {
     await expect(publicFeed("Launch", "sb_publishable_fixture", request)).rejects.toThrow(
       /coverage changed/,
     );
+  });
+});
+
+describe("Research file exports", () => {
+  it("renders valid typed workbook, PDF and infographic encodings for the same capture", () => {
+    const data = aggregate(launch, rocket, now);
+    const workbook = Buffer.from(spreadsheet(data));
+    expect(workbook.readUInt32LE(0)).toBe(0x04034b50);
+    expect(workbook.toString()).toContain('<c r="B2"><v>1</v></c>');
+    expect(workbook.toString()).toContain("Categories / Developer tools");
+
+    const pdf = Buffer.from(dataPdf(data)).toString("ascii");
+    expect(pdf).toMatch(/^%PDF-1\.4/);
+    expect(pdf).toContain("Vibe Code Index | Aggregate data");
+    expect(pdf).toContain("January 31");
+    const image = Buffer.from(infographic(data, "overview"));
+    expect(image.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(image.readUInt32BE(16)).toBe(1200);
+    expect(image.readUInt32BE(20)).toBe(630);
   });
 });

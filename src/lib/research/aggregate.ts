@@ -114,6 +114,9 @@ export function aggregate(launch: Feed, rocket: Feed, now: Date, last?: Snapshot
       forSale: flag("forSale"),
       aiVerified: { value: verified || null, sample: groups.length },
     },
+    ...(launch.products.length > 0 && launch.products.every((row) => row.vibeCodedIt !== undefined)
+      ? { directories: { vibeCodedIt: launch.products.filter((row) => row.vibeCodedIt).length } }
+      : {}),
     tools: distribution("tools", "Unknown or undisclosed"),
     categories: distribution("categories", "Unclassified"),
     warnings,

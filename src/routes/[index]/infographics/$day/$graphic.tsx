@@ -38,7 +38,7 @@ function Infographic() {
   return (
     <main className="research-wrap">
       <header className="research-hero">
-        <Link to="/index/infographics" className="research-text-link">
+        <Link to="/index" hash="infographics" className="research-text-link">
           All infographics
         </Link>
         <h1 className="mt-4">{graphicTitle(graphic)}</h1>

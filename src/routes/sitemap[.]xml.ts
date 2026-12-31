@@ -11,7 +11,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           "/",
           "/index",
           "/index/reports",
-          "/index/infographics",
           "/index/methodology",
           ...reports.map(({ period }) => "/index/reports/" + period),
         ];

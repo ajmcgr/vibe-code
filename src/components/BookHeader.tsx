@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode, Ref } from "react";
-import { ArrowUpRight } from "lucide-react";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 
 const PDF = bookPdf.url;
@@ -70,51 +69,50 @@ export function BookHeader({
         className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center justify-between gap-3 px-4 py-4 max-[360px]:px-3 sm:flex sm:flex-wrap sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
+          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:flex sm:gap-6 sm:px-6 sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
         >
-          <div className="flex min-w-0 flex-col gap-1">
-            <a
-              href={book ? "#top" : "/"}
-              className={`min-w-0 whitespace-nowrap text-[clamp(1.45rem,7.5vw,1.875rem)] max-[360px]:text-[1.35rem] font-bold leading-none text-header sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
-            >
-              Vibe Code
-            </a>
-            <span className="whitespace-nowrap text-xs text-muted-foreground sm:text-sm">
-              by Alex MacGregor
-            </span>
-          </div>
-          <span
-            className={`ml-auto flex shrink-0 items-center gap-2 max-[360px]:gap-1.5 sm:gap-6 ${scrolled ? "" : "md:self-start md:mt-6"}`}
+          <a
+            href={book ? "#top" : "/"}
+            className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
           >
-            <span className="hidden items-center gap-2 text-xs font-medium text-header-secondary sm:flex sm:text-sm">
-              <span>#1 Vibe Coding Book</span>
-              <span aria-hidden="true" className="text-border">
-                /
-              </span>
-              <a
-                href={reviews}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
-              >
-                See Reviews
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
+            Vibe Code
+          </a>
+          <nav
+            className="col-span-2 row-start-2 flex items-center gap-2.5 whitespace-nowrap text-sm font-normal text-header-secondary sm:gap-3"
+            aria-label="Main navigation"
+          >
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
+            >
+              Book
+            </Link>
+            <span aria-hidden="true" className="text-muted-foreground">
+              /
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 sm:gap-2">
-              <span aria-hidden="true" className="text-sm text-border">
-                /
-              </span>
-              <Link
-                to="/index"
-                className="inline-flex min-h-11 items-center whitespace-nowrap text-xs font-semibold text-header-secondary underline-offset-4 hover:underline sm:text-sm"
-                activeOptions={{ exact: false }}
-              >
-                See Index
-              </Link>
+            <Link
+              to="/index"
+              activeOptions={{ exact: false }}
+              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
+            >
+              Index
+            </Link>
+            <span aria-hidden="true" className="text-muted-foreground">
+              /
             </span>
+            <a
+              href={reviews}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-10 items-center underline-offset-4 hover:underline"
+            >
+              Reviews
+            </a>
+          </nav>
+          <div className="col-start-2 row-start-1 justify-self-end">
             <DownloadButton size="sm" location="header" />
-          </span>
+          </div>
         </div>
         {children}
       </header>

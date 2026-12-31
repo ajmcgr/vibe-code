@@ -15,7 +15,9 @@ function Layout() {
         <Link to="/index" activeOptions={{ exact: true }}>
           Overview
         </Link>
-        <Link to="/index/infographics">Infographics</Link>
+        <Link to="/index" hash="infographics" activeOptions={{ exact: true, includeHash: true }}>
+          Infographics
+        </Link>
         <Link to="/index/reports">Reports</Link>
         <Link to="/index/methodology">Methodology</Link>
       </nav>

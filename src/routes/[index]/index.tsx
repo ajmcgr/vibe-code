@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Directories, joinIndex } from "@/components/research/Directories";
-import { DatasetDownloads, FeaturedInfographics } from "@/components/research/Shareable";
+import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research";
 import { dataPath } from "@/lib/research/infographics";
@@ -71,13 +71,10 @@ function Home() {
         >
           <h2 id="infographics-heading">Shareable infographics</h2>
           {latest ? (
-            <FeaturedInfographics snapshot={latest} />
+            <IndexInfographics snapshot={latest} />
           ) : (
             <p>Infographics will appear after the first validated capture.</p>
           )}
-          <Link className="research-button" to="/index/infographics">
-            Browse all infographics <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
         </section>
         <Directories snapshot={latest} />
         {latest && (

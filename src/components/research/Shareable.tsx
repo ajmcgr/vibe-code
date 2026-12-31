@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Link2 } from "lucide-react";
 import {
   dataPath,
+  graphicIds,
+  infographicDimensions,
   graphicAvailable,
   graphicCaption,
   graphicTitle,
@@ -65,18 +67,13 @@ export function InfographicCard({
       >
         <img
           src={imagePath}
-          width={1200}
-          height={630}
+          width={infographicDimensions.width}
+          height={infographicDimensions.height}
           alt={graphicCaption(snapshot, graphic)}
           loading="lazy"
         />
       </a>
       <figcaption className="infographic-caption">
-        {!expanded && (
-          <a className="infographic-card-title" href={path}>
-            {graphicTitle(graphic)} <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        )}
         <div className="infographic-controls">
           <a href={downloadPath} className="research-button primary">
             <ArrowDownToLine size={15} aria-hidden="true" /> Download PNG
@@ -84,6 +81,11 @@ export function InfographicCard({
           <button className="research-button" type="button" onClick={copyLink}>
             <Link2 size={15} aria-hidden="true" /> Copy link
           </button>
+          {!expanded && (
+            <a className="research-text-link infographic-share-page" href={path}>
+              Share page <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          )}
           {expanded && (
             <>
               <a
@@ -112,10 +114,10 @@ export function InfographicCard({
   );
 }
 
-export function FeaturedInfographics({ snapshot }: { snapshot: Snapshot }) {
+export function IndexInfographics({ snapshot }: { snapshot: Snapshot }) {
   return (
-    <div className="infographic-grid">
-      {(["overview", "categories"] as const)
+    <div className="infographic-series">
+      {graphicIds
         .filter((graphic) => graphicAvailable(snapshot, graphic))
         .map((graphic) => (
           <InfographicCard key={graphic} snapshot={snapshot} graphic={graphic} />

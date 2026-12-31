@@ -1,8 +1,8 @@
 import { crc32, deflateSync, inflateSync } from "node:zlib";
-import { compressedMask, glyphs, widths } from "./cover-font.server";
+import { fonts, glyphs } from "./cover-font.server";
 
-const width = 1200;
-const height = 630;
+const coverWidth = 1200;
+const coverHeight = 630;
 const palette = [
   [252, 251, 248],
   [25, 25, 23],
@@ -23,9 +23,28 @@ function chunk(type: string, data: Uint8Array) {
   return buffer;
 }
 
-export function renderGraphic(draw: (surface: GraphicSurface) => void) {
+type Weight = keyof typeof fonts;
+const fontMasks = new Map<Weight, Buffer>();
+
+function maskFor(weight: Weight) {
+  let mask = fontMasks.get(weight);
+  if (!mask) {
+    mask = inflateSync(Buffer.from(fonts[weight].compressedMask, "base64"));
+    fontMasks.set(weight, mask);
+  }
+  return mask;
+}
+
+export function renderGraphic(
+  draw: (surface: GraphicSurface) => void,
+  { width, height } = { width: coverWidth, height: coverHeight },
+) {
   const pixels = new Uint8Array((width * 3 + 1) * height);
-  const mask = inflateSync(Buffer.from(compressedMask, "base64"));
+  const measure = (value: string, scale: number, weight: Weight = "bold") =>
+    Array.from(value).reduce((size, letter) => {
+      const index = glyphs.indexOf(letter);
+      return index < 0 ? size : size + Math.round((fonts[weight].widths[index] ?? 24) * scale);
+    }, 0);
 
   const rect = (x: number, y: number, w: number, h: number, color: Color) => {
     for (let row = y; row < y + h; row++) {
@@ -37,17 +56,27 @@ export function renderGraphic(draw: (surface: GraphicSurface) => void) {
     }
   };
 
-  const text = (value: string, x: number, top: number, scale: number, color: Color) => {
-    for (const letter of value.toUpperCase()) {
+  const text = (
+    value: string,
+    x: number,
+    top: number,
+    scale: number,
+    color: Color,
+    weight: Weight = "bold",
+  ) => {
+    x = Math.round(x);
+    top = Math.round(top);
+    const mask = maskFor(weight);
+    for (const letter of value) {
       const glyph = glyphs.indexOf(letter);
       if (glyph < 0) continue;
-      const advance = widths[glyph] ?? 24;
+      const advance = fonts[weight].widths[glyph] ?? 24;
       const at = (column: number, row: number) =>
         column >= 0 && column < 96 && row >= 0 && row < 112
           ? (mask[(row * glyphs.length + glyph) * 96 + column] ?? 0)
           : 0;
       for (let y = 0; y < Math.ceil(56 * scale); y++) {
-        for (let col = 0; col < Math.ceil(48 * scale); col++) {
+        for (let col = 0; col < Math.ceil(Math.min(48, advance + 2) * scale); col++) {
           const sampleX = ((col + 0.5) * 2) / scale - 0.5;
           const sampleY = ((y + 0.5) * 2) / scale - 0.5;
           const left = Math.floor(sampleX);
@@ -58,7 +87,7 @@ export function renderGraphic(draw: (surface: GraphicSurface) => void) {
           const lower =
             at(left, topRow + 1) * (1 - horizontal) + at(left + 1, topRow + 1) * horizontal;
           const alpha = (upper * (1 - vertical) + lower * vertical) / 255;
-          if (!alpha || x + col >= width) continue;
+          if (!alpha || x + col < 0 || x + col >= width || top + y >= height) continue;
           let offset = (top + y) * (width * 3 + 1) + 1 + (x + col) * 3;
           for (const channel of color) {
             pixels[offset] = Math.round((pixels[offset] ?? 0) * (1 - alpha) + channel * alpha);
@@ -70,7 +99,7 @@ export function renderGraphic(draw: (surface: GraphicSurface) => void) {
     }
   };
 
-  draw({ rect, text });
+  draw({ rect, text, measure });
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -85,15 +114,23 @@ export function renderGraphic(draw: (surface: GraphicSurface) => void) {
   return Uint8Array.from(png);
 }
 
-type Color = readonly [number, number, number];
-type GraphicSurface = {
+export type Color = readonly [number, number, number];
+export type GraphicSurface = {
   rect: (x: number, y: number, width: number, height: number, color: Color) => void;
-  text: (value: string, x: number, top: number, scale: number, color: Color) => void;
+  text: (
+    value: string,
+    x: number,
+    top: number,
+    scale: number,
+    color: Color,
+    weight?: Weight,
+  ) => void;
+  measure: (value: string, scale: number, weight?: Weight) => number;
 };
 
 export function cover(period?: string) {
   return renderGraphic(({ rect, text }) => {
-    rect(0, 0, width, height, palette[0]);
+    rect(0, 0, coverWidth, coverHeight, palette[0]);
     for (let i = 0; i < 4; i++) {
       rect(i * 300, 0, 300, 10, palette[4 + i]!);
     }
@@ -102,7 +139,7 @@ export function cover(period?: string) {
     if (period) {
       text("THE MONTHLY", 72, 151, 1.8, palette[1]);
       text("VIBE CODE REPORT", 72, 242, 1.8, palette[1]);
-      text(period, 72, 364, 1.12, palette[2]);
+      text(period.toUpperCase(), 72, 364, 1.12, palette[2]);
     } else {
       text("THE VIBE CODE INDEX", 72, 191, 1.78, palette[1]);
       text("TRACKING THE RISE OF AI BUILT SOFTWARE", 72, 329, 0.72, palette[2]);

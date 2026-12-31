@@ -303,12 +303,6 @@
   margin-top: 1rem;
 }
 
-.infographic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
-  gap: 1.25rem;
-  margin-block: 1.5rem 1.25rem;
-}
 .infographic-card {
   min-width: 0;
   margin: 0;
@@ -328,13 +322,6 @@
 .infographic-caption {
   padding-block: 0.8rem 0.2rem;
 }
-.infographic-card-title {
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
-  font-size: 1.05rem;
-  font-weight: 650;
-}
 .infographic-controls,
 .download-list {
   display: flex;
@@ -350,4 +337,40 @@
 }
 .research section[id] {
   scroll-margin-top: 9rem;
+}
+
+.infographic-series {
+  display: grid;
+  gap: clamp(2.25rem, 6vw, 4.5rem);
+  max-width: 55rem;
+  margin: 1.6rem auto 0;
+}
+.infographic-series .infographic-image {
+  border: 0;
+  border-radius: 0;
+  background: #f7f8f4;
+}
+.infographic-series .infographic-caption {
+  padding-block: 0.7rem 0;
+}
+.infographic-series .infographic-controls {
+  margin-top: 0;
+}
+.infographic-series .infographic-controls .research-button {
+  min-height: 2.5rem;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.infographic-series .infographic-controls .research-button:hover {
+  background: var(--accent);
+}
+.infographic-share-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  margin-inline: 0.4rem;
+  font-size: 0.89rem;
 }

@@ -225,10 +225,10 @@ function Index() {
               <div className="contents sm:flex sm:flex-col sm:items-center sm:gap-5">
                 <DownloadButton location="hero" />
                 <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <span>#1 Vibe Coding Book</span>
+                  <span>Book</span>
                   <span aria-hidden="true" className="text-border">/</span>
                   <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground">
-                    See Reviews
+                    Reviews
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>

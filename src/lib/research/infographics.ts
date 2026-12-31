@@ -1,5 +1,7 @@
-import { definitions, metrics, type Metric, type Snapshot } from "./model";
+import { definitions, metrics, type Snapshot } from "./model";
 import { date, number } from "./presentation";
+
+export const infographicDimensions = { width: 1200, height: 750 } as const;
 
 export const graphicIds = ["overview", "categories", ...metrics] as const;
 export type Graphic = (typeof graphicIds)[number];
@@ -15,8 +17,8 @@ export function categoryGraphicRows(snapshot: Snapshot) {
 }
 
 export function graphicTitle(graphic: Graphic) {
-  if (graphic === "overview") return "The ecosystem at a glance";
-  if (graphic === "categories") return "Product categories";
+  if (graphic === "overview") return "Where indexed products are listed";
+  if (graphic === "categories") return "Most common product categories";
   return definitions[graphic].title;
 }
 
@@ -59,6 +61,11 @@ export function graphicCaption(snapshot: Snapshot, graphic: Graphic) {
       "."
     );
   }
+  if (graphic === "overview") {
+    const overlap = directoryOverlap(snapshot);
+    if (overlap)
+      return `${number.format(overlap.indexed)} indexed products on ${when}. ${number.format(overlap.launchOnly)} on Launch only, ${number.format(overlap.shared)} on both directories and ${number.format(overlap.rocketOnly)} on Rocket only.`;
+  }
   const current = snapshot.metrics[graphic === "overview" ? "indexed" : graphic].value;
   return current === null
     ? "Data unavailable"
@@ -70,4 +77,12 @@ export function graphicCaption(snapshot: Snapshot, graphic: Graphic) {
         ".";
 }
 
-export const overviewMetrics: Metric[] = ["launched", "discoverable", "domainVerified"];
+export function directoryOverlap(snapshot: Snapshot) {
+  const launch = snapshot.metrics.launched.value;
+  const rocket = snapshot.metrics.discoverable.value;
+  const indexed = snapshot.metrics.indexed.value;
+  if (launch === null || rocket === null || indexed === null) return null;
+  const shared = launch + rocket - indexed;
+  if (shared < 0 || shared > Math.min(launch, rocket)) return null;
+  return { launchOnly: launch - shared, shared, rocketOnly: rocket - shared, indexed };
+}

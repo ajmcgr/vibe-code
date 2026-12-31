@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowDownToLine, ExternalLink, Image, Link2 } from "lucide-react";
 import { socialIconClass, socialPlatforms } from "@/components/SocialShare";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -20,16 +21,21 @@ export function ChartShareIcons({
   ...image
 }: { title: string; url: string } & ChartImage) {
   return (
-    <div className="mt-2 flex items-center justify-center gap-1">
+    <div
+      role="group"
+      aria-label={`Share ${title}`}
+      className="my-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:my-5 sm:gap-x-4"
+    >
+      <span className="text-lg font-semibold">Share this:</span>
       {socialPlatforms.map(([platform, Icon]) => (
         <Dialog key={platform}>
           <DialogTrigger
             type="button"
             aria-label={`Share ${title} on ${platform}`}
             title={`Share ${title} on ${platform}`}
-            className={socialIconClass}
+            className={cn(socialIconClass, "h-12 w-12 sm:h-12 sm:w-12")}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="size-6" />
           </DialogTrigger>
           <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
             <ChartShareInstructions title={title} url={url} platform={platform} image={image} />

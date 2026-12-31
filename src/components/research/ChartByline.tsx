@@ -1,7 +1,7 @@
 import { vibeCodeWordmark } from "@/lib/brand";
-import { indexDomain } from "@/lib/research/presentation";
+import { date, indexDomain } from "@/lib/research/presentation";
 
-export function ChartByline({ dateTime, label }: { dateTime: string; label: string }) {
+export function ChartByline({ dateTime }: { dateTime: string }) {
   return (
     <div className="chart-byline">
       <div className="flex flex-wrap items-baseline gap-x-3">
@@ -10,7 +10,7 @@ export function ChartByline({ dateTime, label }: { dateTime: string; label: stri
         </span>
         <span>{indexDomain}</span>
       </div>
-      <time dateTime={dateTime}>{label}</time>
+      <time dateTime={dateTime}>{date(dateTime)}</time>
     </div>
   );
 }

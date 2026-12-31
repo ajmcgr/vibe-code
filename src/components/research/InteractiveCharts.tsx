@@ -20,7 +20,7 @@ import {
   type CatalogInsights,
 } from "@/lib/research/catalog-data";
 import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
-import { captureTime, date, number, site } from "@/lib/research/presentation";
+import { number, site } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
 
@@ -137,7 +137,7 @@ export function InteractiveGraphic({
   return (
     <>
       <div className="interactive-chart">
-        <ChartByline dateTime={snapshot.day} label={date(snapshot.day) + " UTC"} />
+        <ChartByline dateTime={snapshot.day} />
         <h3>{title}</h3>
         <p>
           {metric?.method ??
@@ -185,7 +185,7 @@ export function CatalogChart({
   return (
     <section id={id} aria-labelledby={id + "-heading"}>
       <div className="interactive-chart">
-        <ChartByline dateTime={capture.observedAt} label={captureTime(capture.observedAt)} />
+        <ChartByline dateTime={capture.observedAt} />
         <h3 id={id + "-heading"}>{label}</h3>
         <p>{catalogDescriptions[key]}</p>
         <p className="chart-coverage">

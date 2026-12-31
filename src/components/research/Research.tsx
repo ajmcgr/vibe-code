@@ -221,7 +221,7 @@ export function GrowthChart({
     );
   return (
     <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
-      <ChartByline dateTime={lastPoint.day} label={date(lastPoint.day) + " UTC"} />
+      <ChartByline dateTime={lastPoint.day} />
       <svg
         viewBox="0 0 640 204"
         role="group"

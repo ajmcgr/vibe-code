@@ -182,7 +182,7 @@ function renderInfographic(
     const { rect, text } = surface;
     rect(0, 0, infographicDimensions.width, infographicDimensions.height, paper);
     text(vibeCodeWordmark, left, 30, 0.87, [17, 17, 17]);
-    alignRight(surface, date(day) + " UTC", right, 41, 0.53, muted);
+    alignRight(surface, date(day), right, 41, 0.53, muted);
     rect(left, 97, totalWidth, 1, rule);
 
     text(title, left, 119, 1.12, ink);

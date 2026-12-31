@@ -462,7 +462,7 @@
   background: var(--chart-grid);
 }
 .chart-fill {
-  background: var(--chart-accent);
+  background: var(--chart-bar);
   height: 100%;
 }
 .chart-count {

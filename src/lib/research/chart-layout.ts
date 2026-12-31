@@ -110,7 +110,7 @@ function horizontal(surface: ChartSurface, rows: ChartValue[], plot: Plot) {
         color.ink,
       );
     });
-    if (count > 0) surface.rect(x + 1, middle - height / 2, Math.max(1, end), height, color.purple);
+    if (count > 0) surface.rect(x + 1, middle - height / 2, Math.max(1, end), height, color.bar);
     surface.text(number.format(count), x + end + 12, middle - size / 2, size, color.ink);
   });
 }
@@ -139,7 +139,7 @@ function vertical(surface: ChartSurface, rows: ChartValue[], plot: Plot) {
   rows.forEach(({ label, count }, i) => {
     const center = x + (i + 0.5) * step;
     if (count > 0)
-      surface.rect(center - width / 2, y(count), width, Math.max(1, y(0) - y(count)), color.purple);
+      surface.rect(center - width / 2, y(count), width, Math.max(1, y(0) - y(count)), color.bar);
     const value = number.format(count);
     surface.text(value, center - surface.measure(value, 20) / 2, y(count) - 25, 20, color.ink);
     const lines = wrap(surface, label, step - 12, 18);

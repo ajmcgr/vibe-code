@@ -6,6 +6,7 @@ export const chartColors = {
   rule: "#d5d9df",
   grid: "#e0e3e8",
   purple: "#523abf",
+  bar: "#3d68ba",
   teal: "#207266",
   slate: "#526779",
   hover: "#edebf6",
@@ -17,7 +18,7 @@ export const chartVariables = {
   "--chart-muted": chartColors.muted,
   "--chart-line": chartColors.rule,
   "--chart-grid": chartColors.grid,
-  "--chart-accent": chartColors.purple,
+  "--chart-bar": chartColors.bar,
   "--chart-hover": chartColors.hover,
 };
 

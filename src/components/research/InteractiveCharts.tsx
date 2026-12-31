@@ -146,14 +146,9 @@ export function CatalogExplorer({ capture }: { capture: CatalogInsights }) {
   const [dimension, setDimension] =
     useState<(typeof catalogDimensions)[number]["key"]>("technology");
   const [limit, setLimit] = useState(10);
-  const [query, setQuery] = useState("");
   const current = catalogDimensions.find((item) => item.key === dimension)!;
   const data = capture[dimension];
-  const phrase = query.trim().toLowerCase();
-  const matching = phrase
-    ? data.rows.filter((row) => row.label.toLowerCase().includes(phrase))
-    : data.rows;
-  const shown = matching.slice(0, limit);
+  const shown = data.rows.slice(0, limit);
   const fallback = {
     technology:
       "Reported technologies associated with indexed products. A product can use several technologies.",
@@ -180,7 +175,6 @@ export function CatalogExplorer({ capture }: { capture: CatalogInsights }) {
             onClick={() => {
               setDimension(key);
               setLimit(10);
-              setQuery("");
             }}
           >
             {label}
@@ -193,48 +187,34 @@ export function CatalogExplorer({ capture }: { capture: CatalogInsights }) {
         {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
         {dimension === "votes" ? "a public vote total" : "a label in this view"}.
       </p>
-      <label className="chart-search">
-        Search {current.label.toLowerCase()}
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setLimit(10);
-          }}
-        />
-      </label>
       {dimension === "votes" ? (
         <ol className="vote-ranking" aria-label="Most upvoted products">
-          {capture.votes.rows
-            .filter((row) => !phrase || row.label.toLowerCase().includes(phrase))
-            .slice(0, limit)
-            .map((row) => (
-              <li key={row.slug}>
-                <a
-                  href={"https://trylaunch.ai/launch/" + encodeURIComponent(row.slug)}
-                  className="research-text-link"
-                >
-                  {row.label}
-                </a>
-                <strong>{number.format(row.count)} net votes</strong>
-              </li>
-            ))}
+          {capture.votes.rows.slice(0, limit).map((row) => (
+            <li key={row.slug}>
+              <a
+                href={"https://trylaunch.ai/launch/" + encodeURIComponent(row.slug)}
+                className="research-text-link"
+              >
+                {row.label}
+              </a>
+              <strong>{number.format(row.count)} net votes</strong>
+            </li>
+          ))}
         </ol>
       ) : (
-        <ClickableBars key={dimension + ":" + phrase} rows={shown} sample={capture.products} />
+        <ClickableBars key={dimension} rows={shown} sample={capture.products} />
       )}
       <p className="chart-coverage">
-        Showing {number.format(shown.length)} of {number.format(matching.length)}{" "}
+        Showing {number.format(shown.length)} of {number.format(data.rows.length)}{" "}
         {dimension === "votes" ? "ranked products" : "labels"}.
       </p>
-      {matching.length > limit && (
+      {data.rows.length > limit && (
         <button
           type="button"
           className="research-text-link chart-expand"
           onClick={() => setLimit(limit + 25)}
         >
-          Show {Math.min(25, matching.length - limit)} more
+          Show {Math.min(25, data.rows.length - limit)} more
         </button>
       )}
       <p className="chart-source">

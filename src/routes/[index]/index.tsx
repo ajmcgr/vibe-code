@@ -32,7 +32,7 @@ function Home() {
   const baseline = currentMonthEnd?.day === latest?.day ? (monthEnd.at(-2) ?? null) : null;
 
   return (
-    <main>
+    <main className="research-index">
       <section className="research-hero research-wrap">
         <h1>The Vibe Code Index</h1>
         <p className="research-deck">Tracking the rise of AI-built software.</p>

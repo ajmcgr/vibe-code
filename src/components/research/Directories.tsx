@@ -27,9 +27,8 @@ const directories = [
     file: "vibe-coded-it.png",
     width: 1920,
     height: 384,
-    description: "Builder Wall submissions recorded through Launch and included in its totals.",
+    description: "Builder Wall submissions from the Vibe Coded It community.",
     count: (snapshot: Snapshot) => snapshot.directories?.vibeCodedIt ?? null,
-    unit: "launches included in Launch",
   },
 ];
 
@@ -37,10 +36,7 @@ export function Directories({ snapshot }: { snapshot: Snapshot | null }) {
   return (
     <section id="directories" className="research-section" aria-labelledby="directories-heading">
       <h2 id="directories-heading">App Stores/Directories</h2>
-      <p>
-        The Index draws on Rocket, Launch and Vibe Coded It. Vibe Coded It runs on Launch, so its
-        submissions are already included in Launch’s totals.
-      </p>
+      <p>The Index draws on Rocket, Launch and Vibe Coded It.</p>
       <ul className="directory-grid">
         {directories.map((directory) => {
           const count = snapshot && "count" in directory ? directory.count(snapshot) : null;
@@ -57,17 +53,12 @@ export function Directories({ snapshot }: { snapshot: Snapshot | null }) {
               </a>
               <p>{directory.description}</p>
               {count !== null && (
-                <p className="directory-count">
-                  {number.format(count)} launches included in Launch
-                </p>
+                <p className="directory-count">{number.format(count)} Builder Wall launches</p>
               )}
             </li>
           );
         })}
       </ul>
-      <p className="research-caption">
-        Vibe Code, Rocket, Launch and Vibe Coded It share common ownership.
-      </p>
       <a className="research-button primary directory-join" href={joinIndex}>
         Join the Index <ArrowUpRight size={16} aria-hidden="true" />
       </a>

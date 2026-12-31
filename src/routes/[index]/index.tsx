@@ -101,10 +101,6 @@ function Home() {
         <section className="research-section" id="data" aria-labelledby="ecosystem">
           <p className="research-kicker">Ecosystem data</p>
           <h2 id="ecosystem">Ecosystem growth</h2>
-          <p>
-            Coverage reflects eligible products on Rocket, Launch and Vibe Coded It. The dataset
-            includes products with undisclosed build methods.
-          </p>
           {latest ? (
             <>
               <Metrics current={latest} previous={baseline} />
@@ -159,20 +155,6 @@ function Home() {
                 ))}
               </ul>
             </div>
-          )}
-        </section>
-        <section className="research-section">
-          <h2>Commercialisation</h2>
-          {latest?.metrics.forSale.value != null ? (
-            <p>
-              {latest.metrics.forSale.value} discoverable Rocket apps had an approved public listing
-              marked for sale on {date(latest.day)}.
-            </p>
-          ) : (
-            <p>
-              Public listings are the first commercial signal in scope. Revenue, traffic and
-              acquisitions require additional evidence and permissions.
-            </p>
           )}
         </section>
         <section className="research-section research-editorial">

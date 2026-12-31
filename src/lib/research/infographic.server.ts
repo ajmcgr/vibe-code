@@ -7,7 +7,7 @@ import {
   type Graphic,
 } from "./infographics";
 import { definitions, type Snapshot } from "./model";
-import { date, number } from "./presentation";
+import { date, indexDomain, number } from "./presentation";
 
 const paper = [245, 245, 247] as const;
 const ink = [21, 38, 52] as const;
@@ -194,6 +194,6 @@ export function infographic(snapshot: Snapshot, graphic: Graphic) {
         : definitions[graphic].source;
     rect(left, 682, totalWidth, 1, rule);
     text("Source: " + source, left, 696, 0.47, muted, "regular");
-    alignRight(surface, "vibecodebook.org/index", right, 696, 0.47, muted);
+    alignRight(surface, indexDomain, right, 696, 0.47, muted);
   }, infographicDimensions);
 }

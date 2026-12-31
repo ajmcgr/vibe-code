@@ -2,6 +2,7 @@ import { catalogDimensions, type CatalogInsights } from "./catalog-data";
 import { definitions, publicMetrics, usesCombinedSample, type Snapshot } from "./model";
 
 export const site = "https://vibecodebook.org";
+export const indexDomain = "vibecodeindex.org";
 export const number = new Intl.NumberFormat("en");
 export const date = (value: string) =>
   new Intl.DateTimeFormat("en", {

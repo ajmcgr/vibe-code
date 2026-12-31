@@ -12,7 +12,7 @@ import {
   type Report,
   type Snapshot,
 } from "@/lib/research/model";
-import { date, number, periodName, site } from "@/lib/research/presentation";
+import { date, indexDomain, number, periodName, site } from "@/lib/research/presentation";
 
 function shareImage(
   title: string,
@@ -38,7 +38,7 @@ function shareImage(
   lines.forEach((line, i) => ctx.fillText(line, 64, 231 + i * 48, 1072));
   draw?.(ctx);
   ctx.font = "22px system-ui";
-  ctx.fillText("vibecodebook.org/index", 64, 574);
+  ctx.fillText(indexDomain, 64, 574);
   const anchor = document.createElement("a");
   anchor.href = canvas.toDataURL("image/png");
   anchor.download = filename + ".png";

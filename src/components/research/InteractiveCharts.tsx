@@ -8,7 +8,7 @@ import {
 } from "@/lib/research/infographics";
 import { catalogDimensions, type CatalogInsights } from "@/lib/research/catalog-data";
 import { definitions, type Snapshot } from "@/lib/research/model";
-import { captureTime, date, number } from "@/lib/research/presentation";
+import { captureTime, date, indexDomain, number } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
 
@@ -124,7 +124,7 @@ export function InteractiveGraphic({
   return (
     <div className="interactive-chart">
       <div className="chart-byline">
-        <span>Vibe Code Index</span>
+        <span>Vibe Code Index · {indexDomain}</span>
         <time dateTime={snapshot.day}>{date(snapshot.day)} UTC</time>
       </div>
       <h3>{graphicTitle(graphic)}</h3>
@@ -182,7 +182,7 @@ function CatalogChart({
   return (
     <section className="interactive-chart" id={id} aria-labelledby={id + "-heading"}>
       <div className="chart-byline">
-        <span>Vibe Code Index</span>
+        <span>Vibe Code Index · {indexDomain}</span>
         <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
       </div>
       <h3 id={id + "-heading"}>{label}</h3>

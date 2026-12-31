@@ -83,13 +83,21 @@ export function BookHeader({
             className="flex items-center gap-2.5 whitespace-nowrap sm:gap-3"
             aria-label="Main navigation"
           >
-            <Link to="/" activeOptions={{ exact: true }} className={navLinkClass}>
+            <Link
+              to="/"
+              activeOptions={{ exact: true, includeSearch: false }}
+              className={navLinkClass}
+            >
               Book
             </Link>
             <span aria-hidden="true" className="text-muted-foreground">
               /
             </span>
-            <Link to="/index" activeOptions={{ exact: false }} className={navLinkClass}>
+            <Link
+              to="/index"
+              activeOptions={{ exact: false, includeSearch: false }}
+              className={navLinkClass}
+            >
               Index
             </Link>
           </nav>

@@ -291,7 +291,6 @@
   margin-block: 1.6rem 1rem;
 }
 .directory-entry {
-  border-top: 1px solid var(--line);
   padding: 1rem 0;
 }
 .directory-logo {

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/index/")({
     researchHead(
       "/index",
       "Vibe Code Index | Tracking AI-built software",
-      "Research on products, build tools and commercial activity across Rocket, Launch and Vibe Coded It.",
+      "Research on products, build tools and commercial activity across App Stores and Directories.",
       undefined,
       loaderData?.latest
         ? dataPath({ day: loaderData.latest.day, format: "png", inline: true })

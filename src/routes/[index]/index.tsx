@@ -180,19 +180,20 @@ function Home() {
                 : "The first issue will appear here after editorial review."}
             </p>
           </div>
-          {recent ? (
-            <Link
-              className="research-button"
-              to="/index/reports/$period"
-              params={{ period: recent }}
-            >
-              Read the latest report <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          ) : (
+          <div className="flex flex-wrap gap-3">
+            {recent && (
+              <Link
+                className="research-button"
+                to="/index/reports/$period"
+                params={{ period: recent }}
+              >
+                Read the latest report <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            )}
             <Link className="research-button" to="/index/reports">
               Report archive <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          )}
+          </div>
         </section>
         <section className="research-section research-editorial">
           <div>
@@ -207,7 +208,7 @@ function Home() {
           </Link>
         </section>
         <section className="research-section" id="about" aria-labelledby="newsletter-heading">
-          <h2 id="newsletter-heading">Understand what’s happening in AI-built software.</h2>
+          <h2 id="newsletter-heading">Get reports by email.</h2>
           <p>Get the latest Vibe Code Index research delivered to your inbox.</p>
           <NewsletterForm />
         </section>

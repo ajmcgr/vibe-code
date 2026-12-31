@@ -1,6 +1,5 @@
 .research {
   --paper: var(--background);
-  --chart-background: #f5f5f7;
   --ink: var(--foreground);
   --muted: var(--muted-foreground);
   --line: var(--border);
@@ -236,7 +235,7 @@
   margin-block: 1.5rem;
   max-width: 48rem;
 }
-.research-chart svg {
+.research-chart > svg {
   background: var(--chart-background);
   display: block;
   width: 100%;
@@ -401,11 +400,8 @@
   font-size: 0.89rem;
 }
 
-.interactive-chart {
-  --chart-ink: #152634;
-  --chart-muted: #47555e;
-  --chart-line: #d1d9d7;
-  --chart-accent: #523abf;
+.interactive-chart,
+.research-chart {
   padding: clamp(1rem, 4vw, 2.65rem);
   color: var(--chart-ink);
   background: var(--chart-background);
@@ -425,8 +421,8 @@
 .interactive-chart h3 {
   font-size: clamp(1.25rem, 4vw, 2.35rem);
   line-height: 1.09;
-  font-weight: 750;
-  letter-spacing: -0.043em;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   margin-bottom: 0.45rem;
 }
 .interactive-chart > p {
@@ -438,13 +434,12 @@
 }
 .chart-row {
   display: grid;
-  grid-template-columns: minmax(7rem, 1fr) minmax(5rem, 2.1fr) 4.6rem;
+  grid-template-columns: minmax(8rem, 1fr) minmax(5rem, 2.3fr) 4.25rem;
   align-items: center;
   gap: 0.75rem;
   text-align: left;
   width: 100%;
   min-height: 2.85rem;
-  border-bottom: 1px solid var(--chart-line);
   padding: 0.35rem 0.45rem;
   transition: background-color 0.15s ease;
 }
@@ -452,7 +447,7 @@
 .chart-row[aria-pressed="true"],
 .chart-legend button:hover,
 .chart-legend button[aria-pressed="true"] {
-  background: #ecece7;
+  background: var(--chart-hover);
 }
 .chart-label {
   font-size: 0.94rem;
@@ -462,21 +457,18 @@
   display: flex;
   align-items: center;
   overflow: hidden;
-  height: 0.86rem;
-  border-left: 1px solid #a8b2b0;
-  background: #e5ebe6;
+  height: 0.55rem;
+  border-left: 1px solid var(--chart-line);
+  background: var(--chart-grid);
 }
 .chart-fill {
-  background: #207266;
-  height: 100%;
-}
-.chart-row[aria-pressed="true"] .chart-fill {
   background: var(--chart-accent);
+  height: 100%;
 }
 .chart-count {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 500;
 }
 .chart-note {
   display: flex;

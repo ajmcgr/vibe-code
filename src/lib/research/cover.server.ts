@@ -40,19 +40,18 @@ export function renderGraphic(
   { width, height } = { width: coverWidth, height: coverHeight },
 ) {
   const pixels = new Uint8Array((width * 3 + 1) * height);
-  const measure = (value: string, scale: number, weight: Weight = "bold") =>
-    Array.from(value).reduce((size, letter) => {
-      const index = glyphs.indexOf(letter);
-      return index < 0 ? size : size + Math.round((fonts[weight].widths[index] ?? 24) * scale);
-    }, 0);
+  const measure = measureGraphicText;
 
   const rect = (x: number, y: number, w: number, h: number, color: Color) => {
-    for (let row = y; row < y + h; row++) {
-      let offset = row * (width * 3 + 1) + 1 + x * 3;
-      for (let col = 0; col < w; col++) {
-        pixels.set(color, offset);
-        offset += 3;
-      }
+    const left = Math.max(0, x);
+    const right = Math.min(width, x + w);
+    const top = Math.max(0, y);
+    const bottom = Math.min(height, y + h);
+    if (left >= right || top >= bottom) return;
+    const row = new Uint8Array((right - left) * 3);
+    for (let offset = 0; offset < row.length; offset += 3) row.set(color, offset);
+    for (let index = top; index < bottom; index++) {
+      pixels.set(row, index * (width * 3 + 1) + 1 + left * 3);
     }
   };
 
@@ -75,19 +74,31 @@ export function renderGraphic(
         column >= 0 && column < 96 && row >= 0 && row < 112
           ? (mask[(row * glyphs.length + glyph) * 96 + column] ?? 0)
           : 0;
+      const sample = (sampleX: number, sampleY: number) => {
+        const left = Math.floor(sampleX);
+        const topRow = Math.floor(sampleY);
+        const horizontal = sampleX - left;
+        const vertical = sampleY - topRow;
+        const upper = at(left, topRow) * (1 - horizontal) + at(left + 1, topRow) * horizontal;
+        const lower =
+          at(left, topRow + 1) * (1 - horizontal) + at(left + 1, topRow + 1) * horizontal;
+        return (upper * (1 - vertical) + lower * vertical) / 255;
+      };
       for (let y = 0; y < Math.ceil(56 * scale); y++) {
         for (let col = 0; col < Math.ceil(Math.min(48, advance + 2) * scale); col++) {
           const sampleX = ((col + 0.5) * 2) / scale - 0.5;
           const sampleY = ((y + 0.5) * 2) / scale - 0.5;
-          const left = Math.floor(sampleX);
-          const topRow = Math.floor(sampleY);
-          const horizontal = sampleX - left;
-          const vertical = sampleY - topRow;
-          const upper = at(left, topRow) * (1 - horizontal) + at(left + 1, topRow) * horizontal;
-          const lower =
-            at(left, topRow + 1) * (1 - horizontal) + at(left + 1, topRow + 1) * horizontal;
-          const alpha = (upper * (1 - vertical) + lower * vertical) / 255;
-          if (!alpha || x + col < 0 || x + col >= width || top + y >= height) continue;
+          const subpixel = 0.5 / scale;
+          const alpha =
+            scale >= 1
+              ? sample(sampleX, sampleY)
+              : (sample(sampleX - subpixel, sampleY - subpixel) +
+                  sample(sampleX + subpixel, sampleY - subpixel) +
+                  sample(sampleX - subpixel, sampleY + subpixel) +
+                  sample(sampleX + subpixel, sampleY + subpixel)) /
+                4;
+          if (!alpha || x + col < 0 || x + col >= width || top + y < 0 || top + y >= height)
+            continue;
           let offset = (top + y) * (width * 3 + 1) + 1 + (x + col) * 3;
           for (const channel of color) {
             pixels[offset] = Math.round((pixels[offset] ?? 0) * (1 - alpha) + channel * alpha);
@@ -99,7 +110,37 @@ export function renderGraphic(
     }
   };
 
-  draw({ rect, text, measure });
+  const line: GraphicSurface["line"] = (x1, y1, x2, y2, strokeWidth, color) => {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lengthSquared = dx * dx + dy * dy;
+    const radius = strokeWidth / 2;
+    for (
+      let y = Math.max(0, Math.floor(Math.min(y1, y2) - radius));
+      y < Math.min(height, Math.ceil(Math.max(y1, y2) + radius));
+      y++
+    ) {
+      for (
+        let x = Math.max(0, Math.floor(Math.min(x1, x2) - radius));
+        x < Math.min(width, Math.ceil(Math.max(x1, x2) + radius));
+        x++
+      ) {
+        const u = lengthSquared
+          ? Math.min(1, Math.max(0, ((x + 0.5 - x1) * dx + (y + 0.5 - y1) * dy) / lengthSquared))
+          : 0;
+        const distance = Math.hypot(x + 0.5 - x1 - u * dx, y + 0.5 - y1 - u * dy);
+        const alpha = Math.max(0, Math.min(1, radius + 0.5 - distance));
+        if (!alpha) continue;
+        const offset = y * (width * 3 + 1) + 1 + x * 3;
+        for (let i = 0; i < 3; i++) {
+          pixels[offset + i] = Math.round(
+            (pixels[offset + i] ?? 0) * (1 - alpha) + (color[i] ?? 0) * alpha,
+          );
+        }
+      }
+    }
+  };
+  draw({ rect, text, measure, line });
   const header = Buffer.alloc(13);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
@@ -115,6 +156,12 @@ export function renderGraphic(
 }
 
 export type Color = readonly [number, number, number];
+export function measureGraphicText(value: string, scale: number, weight: Weight = "bold") {
+  return Array.from(value).reduce((size, letter) => {
+    const index = glyphs.indexOf(letter);
+    return index < 0 ? size : size + Math.round((fonts[weight].widths[index] ?? 24) * scale);
+  }, 0);
+}
 export type GraphicSurface = {
   rect: (x: number, y: number, width: number, height: number, color: Color) => void;
   text: (
@@ -126,6 +173,7 @@ export type GraphicSurface = {
     weight?: Weight,
   ) => void;
   measure: (value: string, scale: number, weight?: Weight) => number;
+  line: (x1: number, y1: number, x2: number, y2: number, width: number, color: Color) => void;
 };
 
 export function cover(period?: string) {

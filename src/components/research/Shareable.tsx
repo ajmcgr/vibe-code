@@ -10,6 +10,7 @@ import {
 } from "@/lib/research/infographics";
 import { date, site } from "@/lib/research/presentation";
 import { CatalogChart, InteractiveGraphic } from "./InteractiveCharts";
+import { ChartDownloads } from "./ChartDownloads";
 import {
   catalogDimensions,
   type CatalogDimension,
@@ -46,14 +47,14 @@ type InfographicData =
 
 export function InfographicCard({
   expanded = false,
+  period,
   ...chart
-}: InfographicData & { expanded?: boolean }) {
+}: InfographicData & { expanded?: boolean; period?: string }) {
   const [copied, setCopied] = useState("");
   const day = "catalog" in chart ? chart.catalog.day : chart.snapshot.day;
   const graphic = "catalog" in chart ? catalogGraphicId(chart.dimension.key) : chart.graphic;
   const path = infographicPath(day, graphic);
   const pageUrl = site + path;
-  const downloadPath = dataPath({ day, format: "png", graphic });
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(pageUrl);
@@ -74,10 +75,8 @@ export function InfographicCard({
         <InteractiveGraphic snapshot={chart.snapshot} graphic={chart.graphic} />
       )}
       <figcaption className="infographic-caption">
+        <ChartDownloads filters={period ? { period, graphic } : { day, graphic }} />
         <div className="infographic-controls">
-          <a href={downloadPath} className="research-button primary">
-            <ArrowDownToLine size={15} aria-hidden="true" /> Download PNG
-          </a>
           <button className="research-button" type="button" onClick={copyLink}>
             <Link2 size={15} aria-hidden="true" /> Copy link
           </button>

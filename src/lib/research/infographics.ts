@@ -1,10 +1,17 @@
 import { catalogDimensions, type CatalogDimension } from "./catalog-data";
 import { definitions, indexSourceCredit, type Snapshot } from "./model";
 import { date, number } from "./presentation";
+import { chartFormats, type ChartFormat } from "./chart-design";
 
-export const infographicDimensions = { width: 1200, height: 750 } as const;
-
-export const graphicIds = ["overview", "categories", "indexed", "aiVerified"] as const;
+export const infographicDimensions = chartFormats.social;
+export const graphicIds = [
+  "overview",
+  "categories",
+  "indexed",
+  "aiVerified",
+  "tools",
+  "forSale",
+] as const;
 export type Graphic = (typeof graphicIds)[number];
 type CatalogGraphic = `catalog-${CatalogDimension["key"]}`;
 
@@ -25,20 +32,20 @@ export function graphicFor(id: string): Graphic | undefined {
 }
 
 export function categoryGraphicRows(snapshot: Snapshot) {
-  return snapshot.categories
-    .filter(({ label }) => label !== "Unclassified" && label !== "Other")
-    .slice(0, 5);
+  return snapshot.categories.filter(({ label }) => label !== "Unclassified" && label !== "Other");
 }
 
 export function graphicTitle(graphic: Graphic) {
   if (graphic === "overview") return "Indexed products at a glance";
   if (graphic === "categories") return "Most common product categories";
+  if (graphic === "tools") return "Building tools";
   return definitions[graphic].title;
 }
 
 export function graphicAvailable(snapshot: Snapshot, graphic: Graphic) {
   if (graphic === "overview") return snapshot.metrics.indexed.value !== null;
   if (graphic === "categories") return categoryGraphicRows(snapshot).length > 0;
+  if (graphic === "tools") return snapshot.metrics.indexed.value !== null;
   return snapshot.metrics[graphic].value !== null;
 }
 
@@ -49,8 +56,9 @@ export function infographicPath(day: string, graphic: Graphic | CatalogGraphic) 
 export function dataPath(params: {
   day?: string;
   period?: string;
-  graphic?: Graphic | CatalogGraphic;
-  format?: "csv" | "xlsx" | "pdf" | "png";
+  graphic?: Graphic | CatalogGraphic | "growth";
+  format?: "csv" | "xlsx" | "pdf" | "png" | "svg";
+  size?: ChartFormat;
   inline?: boolean;
 }) {
   const query = new URLSearchParams();
@@ -58,6 +66,7 @@ export function dataPath(params: {
   if (params.period) query.set("period", params.period);
   if (params.graphic) query.set("graphic", params.graphic);
   if (params.format) query.set("format", params.format);
+  if (params.size) query.set("size", params.size);
   if (params.inline) query.set("inline", "1");
   return "/index/data" + (query.size ? "?" + query.toString() : "");
 }
@@ -75,6 +84,7 @@ export function graphicCaption(snapshot: Snapshot, graphic: Graphic) {
       "."
     );
   }
+  if (graphic === "tools") return "Disclosed building tools on " + when + ".";
   const current = snapshot.metrics[graphic === "overview" ? "indexed" : graphic].value;
   return current === null
     ? "Data unavailable"

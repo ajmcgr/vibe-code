@@ -3,9 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { ChartShareIcons } from "./ChartShare";
 import { ChartByline } from "./ChartByline";
 import { ChartFooter } from "./ChartFooter";
-import { vibeCodeWordmark } from "@/lib/brand";
-import { DatasetDownloads } from "./Shareable";
-import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
+import { ChartDownloads } from "./ChartDownloads";
+import { DatasetDownloads, InfographicCard } from "./Shareable";
+import {
+  dataPath,
+  graphicAvailable,
+  graphicFor,
+  infographicPath,
+} from "@/lib/research/infographics";
+import { chartColors, scaleFor } from "@/lib/research/chart-design";
+import { growthChartSpec, monthlyIndexedPoints } from "@/lib/research/chart-history";
 import {
   comparison,
   definitions,
@@ -16,40 +23,7 @@ import {
   type Report,
   type Snapshot,
 } from "@/lib/research/model";
-import { date, indexDomain, number, periodName, site } from "@/lib/research/presentation";
-
-function shareImage(
-  title: string,
-  lines: string[],
-  filename: string,
-  draw?: (context: CanvasRenderingContext2D) => void,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1200;
-  canvas.height = 630;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.fillStyle = "#F5F5F7";
-  ctx.fillRect(0, 0, 1200, 630);
-  ctx.fillStyle = "#315845";
-  ctx.fillRect(0, 0, 1200, 9);
-  ctx.fillStyle = "#111111";
-  ctx.font = "bold 36px Inter, system-ui";
-  ctx.fillText(vibeCodeWordmark, 64, 78);
-  ctx.fillStyle = "#191917";
-  ctx.font = "bold 58px system-ui";
-  ctx.fillText(title, 64, 164, 1072);
-  ctx.font = "32px system-ui";
-  lines.forEach((line, i) => ctx.fillText(line, 64, 231 + i * 48, 1072));
-  draw?.(ctx);
-  ctx.font = "22px system-ui";
-  ctx.textAlign = "right";
-  ctx.fillText(indexDomain, canvas.width - 64, 574);
-  const anchor = document.createElement("a");
-  anchor.href = canvas.toDataURL("image/png");
-  anchor.download = filename + ".png";
-  anchor.click();
-}
+import { date, number, periodName, site } from "@/lib/research/presentation";
 
 export function Metrics({ current, previous }: { current: Snapshot; previous: Snapshot | null }) {
   const [message, setMessage] = useState("");
@@ -160,34 +134,35 @@ export function Breakdown({ rows, total }: { rows: Snapshot["tools"]; total: num
 export function GrowthChart({
   history,
   sharePath = "/index",
+  period,
 }: {
   history: Snapshot[];
   sharePath?: string | null;
+  period?: string;
 }) {
   const metric = "indexed";
   const [pickedDay, setPickedDay] = useState<string>();
-  if (history.length < 2)
+  const title = definitions[metric].title;
+  const data = monthlyIndexedPoints(history).flatMap(({ day, value }) =>
+    value === null ? [] : [{ day, amount: value }],
+  );
+  const firstPoint = data[0];
+  const lastPoint = data.at(-1);
+  if (!firstPoint || !lastPoint || data.length < 2) {
     return (
       <p className="research-empty">The growth chart will appear after two month-end captures.</p>
     );
-  const title = definitions[metric].title;
-  const data = history
-    .filter((row) => row.version === history.at(-1)?.version)
-    .flatMap((row) => {
-      const amount = row.metrics[metric].value;
-      return amount === null ? [] : [{ day: row.day, amount }];
-    });
-  const firstPoint = data[0];
-  const lastPoint = data.at(-1);
-  if (!firstPoint || !lastPoint || data.length < 2) return null;
+  }
   const selected = data.find(({ day }) => day === pickedDay) ?? lastPoint;
-  const max = Math.max(1, ...data.map(({ amount }) => amount));
+  const { ceiling, tick } = scaleFor(Math.max(...data.map(({ amount }) => amount)));
+  const ticks = Array.from({ length: ceiling / tick + 1 }, (_, index) => index * tick);
+  const yFor = (amount: number) => 186 - (amount / ceiling) * 144;
   const time = (day: string) => Date.parse(day);
   const first = time(firstPoint.day);
   const last = time(lastPoint.day);
   const points = data.map(({ day, amount }) => ({
-    x: 24 + ((time(day) - first) / (last - first)) * 592,
-    y: 186 - (amount / max) * 144,
+    x: 58 + ((time(day) - first) / (last - first)) * 425,
+    y: yFor(amount),
     day,
     amount,
   }));
@@ -196,59 +171,62 @@ export function GrowthChart({
     const current = points[index];
     return prior && current && prior.day.slice(0, 7) === previousMonth(current.day);
   };
-  const download = () =>
-    shareImage(
-      title,
-      [firstPoint.day + " to " + lastPoint.day + " UTC", "Source: " + definitions[metric].source],
-      metric + "-history",
-      (ctx) => {
-        ctx.beginPath();
-        ctx.strokeStyle = "#315845";
-        ctx.lineWidth = 4;
-        points.forEach(({ x, y }, i) => {
-          if (!continuous(i)) ctx.moveTo(64 + x * 1.56, 313 + y * 1.1);
-          else ctx.lineTo(64 + x * 1.56, 313 + y * 1.1);
-        });
-        ctx.stroke();
-        ctx.font = "22px system-ui";
-        for (const i of [0, points.length - 1]) {
-          const point = points[i];
-          if (!point) continue;
-          const { x, y, amount } = point;
-          ctx.textAlign = i === 0 ? "left" : "right";
-          ctx.fillText(number.format(amount), 64 + x * 1.56, 305 + y * 1.1);
-        }
-        ctx.textAlign = "left";
-      },
-    );
+  const growthFilters = period
+    ? { period, graphic: "growth" as const }
+    : { graphic: "growth" as const };
   return (
     <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
       <ChartByline dateTime={lastPoint.day} />
+      <h3>{title}</h3>
+      <p>Distinct indexed products at UTC month end.</p>
       <svg
         viewBox="0 0 640 204"
         role="group"
         aria-label={title + " by month-end capture. Choose a point for details."}
       >
-        <path d="M24 42V186H616" fill="none" stroke="#aaa79c" />
+        {ticks.map((value) => (
+          <g key={value}>
+            <line x1="58" x2="483" y1={yFor(value)} y2={yFor(value)} stroke={chartColors.grid} />
+            <text
+              x="49"
+              y={yFor(value) + 4}
+              fill={chartColors.muted}
+              textAnchor="end"
+              fontSize="13"
+            >
+              {number.format(value)}
+            </text>
+          </g>
+        ))}
         <path
           d={points.map(({ x, y }, i) => (continuous(i) ? "L" : "M") + x + " " + y).join(" ")}
           fill="none"
-          stroke="#315845"
-          strokeWidth="3"
+          stroke={chartColors.purple}
+          strokeWidth="2.5"
+          strokeLinecap="round"
         />
-        <text x="24" y="28" fill="#55544e" fontSize="17">
-          {number.format(max)}
+        <text x="58" y="202" fill={chartColors.muted} fontSize="13">
+          {firstPoint.day.slice(0, 7)}
         </text>
-        <text x="24" y="203" fill="#55544e" fontSize="17">
-          0
+        <text x="483" y="202" textAnchor="end" fill={chartColors.muted} fontSize="13">
+          {lastPoint.day.slice(0, 7)}
         </text>
-        {points.map(({ x, y, day, amount }) => (
+        <text x="495" y={yFor(lastPoint.amount) + 5} fill={chartColors.purple} fontSize="14">
+          {title}
+        </text>
+        {points.map(({ x, y, day, amount }, i) => (
           <circle
             key={day}
             cx={x}
             cy={y}
-            r={day === selected.day ? 7 : 5}
-            fill={day === selected.day ? "#523abf" : "#207266"}
+            r="8"
+            fill="transparent"
+            stroke={
+              day === pickedDay || (!continuous(i) && !continuous(i + 1))
+                ? chartColors.purple
+                : "transparent"
+            }
+            className="chart-point"
             role="button"
             tabIndex={0}
             aria-label={date(day) + ": " + number.format(amount)}
@@ -272,13 +250,24 @@ export function GrowthChart({
         {title.toLowerCase()}
       </p>
       <figcaption className="research-caption">
-        Month-end captures from {date(firstPoint.day)} to {date(lastPoint.day)} UTC. Source{" "}
-        {definitions[metric].source}.
-        <div>
-          <button type="button" onClick={download}>
+        {number.format(data.length)} observed month ends from {date(firstPoint.day)} to{" "}
+        {date(lastPoint.day)} UTC. Missing periods break the line.
+        {sharePath ? (
+          <ChartDownloads filters={growthFilters} />
+        ) : (
+          <button
+            className="research-button"
+            type="button"
+            onClick={async () => {
+              const chart = growthChartSpec(history);
+              if (!chart) return;
+              const { downloadDraftChart } = await import("@/lib/research/chart-preview");
+              downloadDraftChart(chart);
+            }}
+          >
             Download chart PNG
           </button>
-        </div>
+        )}
       </figcaption>
       <details>
         <summary>View chart data</summary>
@@ -299,12 +288,12 @@ export function GrowthChart({
           </tbody>
         </table>
       </details>
-      <ChartFooter />
+      <ChartFooter source={definitions[metric].source} />
       {sharePath && (
         <ChartShareIcons
           title={title + " by month"}
           url={site + sharePath + "#indexed-growth-chart"}
-          downloadImage={download}
+          imagePath={dataPath({ ...growthFilters, format: "png" })}
         />
       )}
     </figure>
@@ -320,6 +309,9 @@ export function ReportContent({
 }) {
   const { period, frozen, previous, corrections } = edition;
   const url = site + "/index/reports/" + period;
+  const reportCharts = (["categories", "tools", "forSale"] as const).filter((graphic) =>
+    graphicAvailable(frozen, graphic),
+  );
   return (
     <article>
       <header className="research-hero">
@@ -360,10 +352,21 @@ export function ReportContent({
         {previous && (
           <GrowthChart
             history={[previous, frozen]}
+            period={period}
             sharePath={preview ? null : "/index/reports/" + period}
           />
         )}
       </section>
+      {!preview && reportCharts.length > 0 && (
+        <section className="research-section">
+          <h2>Research charts</h2>
+          <div className="infographic-series">
+            {reportCharts.map((graphic) => (
+              <InfographicCard key={graphic} snapshot={frozen} graphic={graphic} period={period} />
+            ))}
+          </div>
+        </section>
+      )}
       {edition.sections.map(
         (body, i) =>
           body && (

@@ -1,4 +1,5 @@
 import { catalogDimensions, type CatalogInsights } from "./catalog-data";
+import { chartFormats } from "./chart-design";
 import {
   definitions,
   indexSourceCredit,
@@ -55,7 +56,10 @@ export function researchHead(
       { property: "og:url", content: canonical },
       { property: "og:image", content: image },
       { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: imagePath ? "750" : "630" },
+      {
+        property: "og:image:height",
+        content: imagePath ? String(chartFormats.social.height) : "630",
+      },
       {
         property: "og:image:alt",
         content: period ? "The Monthly Vibe Code Report, " + periodName(period) : "Vibe Code Index",

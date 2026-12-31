@@ -1,4 +1,6 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
+import { chartVariables } from "@/lib/research/chart-design";
 import { BookHeader } from "@/components/BookHeader";
 import {
   MobileSectionNavigation,
@@ -41,7 +43,7 @@ function Layout() {
     sections.find(({ id }) => id === destination)?.id ||
     sections[0].id;
   return (
-    <div className="research">
+    <div className="research" style={chartVariables as CSSProperties}>
       <BookHeader scrolled={scrolled} barRef={barRef}>
         <MobileSectionNavigation
           items={items}

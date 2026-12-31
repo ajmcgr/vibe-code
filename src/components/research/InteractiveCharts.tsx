@@ -20,6 +20,7 @@ import {
   type CatalogDimension,
   type CatalogInsights,
 } from "@/lib/research/catalog-data";
+import { coverageText } from "@/lib/research/chart-design";
 import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
 import { number, site } from "@/lib/research/presentation";
 
@@ -95,7 +96,10 @@ export function InteractiveGraphic({
   graphic: Graphic;
 }) {
   const title = graphicTitle(graphic);
-  const metric = graphic === "overview" || graphic === "categories" ? null : definitions[graphic];
+  const metric =
+    graphic === "overview" || graphic === "categories" || graphic === "tools"
+      ? null
+      : definitions[graphic];
   let content;
   if (graphic === "overview") {
     const { total, classified } = indexedCoverage(snapshot);
@@ -115,7 +119,24 @@ export function InteractiveGraphic({
         sample={snapshot.metrics.indexed.value ?? 0}
       />
     );
-  else {
+  else if (graphic === "tools") {
+    const rows = snapshot.tools.filter(({ label }) => label !== "Unknown or undisclosed");
+    const total = snapshot.metrics.indexed.value ?? 0;
+    const unknown =
+      snapshot.tools.find(({ label }) => label === "Unknown or undisclosed")?.count ?? 0;
+    content = (
+      <>
+        <p className="chart-coverage">
+          {coverageText(Math.max(0, total - unknown), total)} with disclosed tools.
+        </p>
+        {rows.length > 0 ? (
+          <ClickableBars rows={rows} sample={total} />
+        ) : (
+          <p className="research-empty">This capture has no disclosed building-tool data.</p>
+        )}
+      </>
+    );
+  } else {
     const { value, sample } = snapshot.metrics[graphic];
     const rows =
       graphic === "indexed"
@@ -144,7 +165,9 @@ export function InteractiveGraphic({
           {metric?.method ??
             (graphic === "overview"
               ? "Distinct products across all directories, counted once."
-              : "Distinct indexed products assigned to each category.")}
+              : graphic === "tools"
+                ? "Distinct indexed products with disclosed build tools. Products can disclose multiple tools."
+                : "Distinct indexed products assigned to each category.")}
         </p>
         {content}
         <ChartFooter source={metric?.source ?? indexSourceCredit} />
@@ -190,8 +213,13 @@ export function CatalogChart({
         <h3 id={id + "-heading"}>{label}</h3>
         <p>{catalogDescriptions[key]}</p>
         <p className="chart-coverage">
-          {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
-          {isVoteChart ? "a public vote total" : "a label in this chart"}.
+          {isVoteChart
+            ? number.format(data.covered) +
+              " of " +
+              number.format(capture.products) +
+              " indexed products have public net vote data."
+            : coverageText(data.covered, capture.products) + " with labels in this capture."}
+          {key === "technology" && " Counts describe observed directory listings."}
         </p>
         {isVoteChart ? (
           <ClickableBars rows={shown} measure="net votes" />

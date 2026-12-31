@@ -69,6 +69,54 @@ function Methodology() {
         </dl>
       </section>
       <section className="research-section">
+        <h2>Technology labels</h2>
+        <p>
+          Tech counts distinct indexed products with each reported technology label. Coverage is the
+          share of indexed products with at least one label. Products can carry multiple labels, and
+          the counts describe observed directory listings only.
+        </p>
+        <dl className="research-list">
+          <div>
+            <dt>Programming languages</dt>
+            <dd>TypeScript, JavaScript and Python.</dd>
+          </div>
+          <div>
+            <dt>Frameworks and libraries</dt>
+            <dd>Next.js, React and Tailwind CSS.</dd>
+          </div>
+          <div>
+            <dt>Infrastructure and hosting</dt>
+            <dd>Cloudflare and Vercel.</dd>
+          </div>
+          <div>
+            <dt>Databases and backend services</dt>
+            <dd>PostgreSQL, MySQL and Supabase.</dd>
+          </div>
+          <div>
+            <dt>AI models</dt>
+            <dd>Labels identifying a specific model, such as GPT-4o.</dd>
+          </div>
+          <div>
+            <dt>AI development tools</dt>
+            <dd>Labels identifying a specific tool, such as Claude Code or Cursor.</dd>
+          </div>
+          <div>
+            <dt>General technology labels</dt>
+            <dd>
+              Broad terms such as AI and API, standards such as HTML, and ambiguous labels such as
+              Claude.
+            </dd>
+          </div>
+        </dl>
+        <p>
+          These distinctions explain the labels you may see. The ranking trims surrounding
+          whitespace, groups labels that differ only by case, and shows a source spelling. It
+          preserves punctuation and word boundaries. Labels such as Next.js and Next jS stay
+          separate. Combined descriptions stay intact. The chart leaves source records untouched and
+          preserves ambiguous labels as reported.
+        </p>
+      </section>
+      <section className="research-section">
         <h2>Building tools and categories</h2>
         <p>
           Tool totals count distinct indexed products with explicit self-reported or verified build

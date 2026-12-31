@@ -7,6 +7,9 @@ import { spreadsheet, dataPdf } from "@/lib/research/exports.server";
 import { catalogInfographic, infographic } from "@/lib/research/infographic.server";
 import { aggregateCatalog, catalogDimensions, type CatalogRow } from "@/lib/research/catalog-data";
 import { catalogGraphicFor, catalogGraphicId, graphicFor } from "@/lib/research/infographics";
+import { chartFormats, type ChartFormat } from "@/lib/research/chart-design";
+import { growthChartSpec } from "@/lib/research/chart-history";
+import { renderEditorialChart } from "@/lib/research/editorial-chart.server";
 import { csv } from "@/lib/research/presentation";
 
 vi.mock("@/lib/research/store.server", () => ({
@@ -215,7 +218,75 @@ describe("Research file exports", () => {
     const image = Buffer.from(infographic(data, "overview"));
     expect(image.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
     expect(image.readUInt32BE(16)).toBe(1200);
-    expect(image.readUInt32BE(20)).toBe(750);
+    expect(image.readUInt32BE(20)).toBe(675);
+  });
+});
+
+describe("Editorial charts", () => {
+  it("exports the exact dimensions in PNG and SVG and escapes public labels", () => {
+    const capture = aggregate(launch, rocket, now);
+    for (const [size, { width, height, scale }] of Object.entries(chartFormats)) {
+      const png = Buffer.from(infographic(capture, "overview", size as ChartFormat, "png"));
+      expect(png.readUInt32BE(16)).toBe(width * scale);
+      expect(png.readUInt32BE(20)).toBe(height * scale);
+      const svg = infographic(capture, "overview", size as ChartFormat, "svg");
+      expect(svg).toContain(`width="${width * scale}" height="${height * scale}"`);
+      expect(svg).toContain('fill="#f5f5f7"');
+      expect(svg).toContain("Rocket, Launch, Vibe Coded It");
+    }
+    const captureWithLabel = aggregateCatalog(
+      [],
+      [
+        {
+          name: "Fixture",
+          slug: "fixture",
+          url: null,
+          technology: ["<script>&"],
+          categories: [],
+          platforms: [],
+          tags: [],
+          languages: [],
+          netVotes: null,
+        },
+      ],
+      now.toISOString(),
+    );
+    const svg = catalogInfographic(captureWithLabel, catalogDimensions[0], "social", "svg");
+    expect(svg).toContain("1 of 1 products (100%)");
+    expect(svg).toContain("&lt;script&gt;&amp;");
+    expect(svg).not.toContain("<script>");
+  });
+
+  it("leaves missing month ends disconnected and supports direct labels for multiple series", () => {
+    const current = aggregate(launch, rocket, now);
+    expect(growthChartSpec([current])).toBeNull();
+    const result = growthChartSpec([
+      { ...current, day: "2026-10-31" },
+      { ...current, day: "2026-11-30" },
+      current,
+    ]);
+    if (result?.kind !== "line") throw new Error("Expected valid month-end chart");
+    const svg = renderEditorialChart(
+      {
+        ...result,
+        series: [
+          ...result.series,
+          {
+            label: "Comparable series",
+            points: [
+              { day: "2026-10-31", value: 2 },
+              { day: "2026-11-30", value: null },
+              { day: current.day, value: 3 },
+            ],
+          },
+        ],
+      },
+      "editorial",
+      "svg",
+    );
+    expect(svg).toContain("Comparable series");
+    expect(svg).toContain("2026-11-30: missing");
+    expect(svg.match(/stroke-width="3"/g)).toHaveLength(1);
   });
 });
 
@@ -244,7 +315,7 @@ describe("Combined catalog capture", () => {
       const image = Buffer.from(catalogInfographic(capture, dimension));
       expect(image.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
       expect(image.readUInt32BE(16)).toBe(1200);
-      expect(image.readUInt32BE(20)).toBe(750);
+      expect(image.readUInt32BE(20)).toBe(675);
     }
     expect(catalogGraphicFor("categories")).toBeUndefined();
     expect(graphicFor("categories")).toBe("categories");

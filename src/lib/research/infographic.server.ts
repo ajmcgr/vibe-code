@@ -1,3 +1,4 @@
+import { vibeCodeWordmark } from "@/lib/brand";
 import { renderGraphic, type Color, type GraphicSurface } from "./cover.server";
 import { catalogPreviewRows, type CatalogDimension, type CatalogInsights } from "./catalog-data";
 import {
@@ -180,8 +181,7 @@ function renderInfographic(
   return renderGraphic((surface) => {
     const { rect, text } = surface;
     rect(0, 0, infographicDimensions.width, infographicDimensions.height, paper);
-    rect(left, 59, 37, 4, violet);
-    text("Vibe Code Index", left + 53, 39, 0.57, ink);
+    text(vibeCodeWordmark, left, 30, 0.87, [17, 17, 17]);
     alignRight(surface, date(day) + " UTC", right, 41, 0.53, muted);
     rect(left, 97, totalWidth, 1, rule);
 

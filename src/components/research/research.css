@@ -416,15 +416,11 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 0.25rem 1.4rem;
-  border-bottom: 1px solid var(--chart-line);
+  border-bottom: 1px solid var(--chart-line, var(--line));
   padding-bottom: 0.85rem;
   margin-bottom: 1rem;
   font-size: 0.82rem;
-  color: var(--chart-muted);
-}
-.chart-byline span {
-  color: var(--chart-ink);
-  font-weight: 650;
+  color: var(--chart-muted, var(--muted));
 }
 .interactive-chart h3 {
   font-size: clamp(1.25rem, 4vw, 2.35rem);

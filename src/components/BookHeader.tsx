@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode, Ref } from "react";
+import { vibeCodeWordmark } from "@/lib/brand";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
 import bookEpub from "@/assets/vibe-coding-book.epub.asset.json";
 
@@ -82,7 +83,7 @@ export function BookHeader({
             href={book ? "#top" : "/"}
             className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
           >
-            Vibe Code
+            {vibeCodeWordmark}
           </a>
           <nav
             className="flex items-center gap-5 whitespace-nowrap sm:gap-7"

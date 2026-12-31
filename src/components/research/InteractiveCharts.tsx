@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ChartShareIcons } from "./ChartShare";
+import { ChartByline } from "./ChartByline";
 import {
   categoryGraphicRows,
   indexedCoverage,
@@ -19,7 +20,7 @@ import {
   type CatalogInsights,
 } from "@/lib/research/catalog-data";
 import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
-import { captureTime, date, indexDomain, number, site } from "@/lib/research/presentation";
+import { captureTime, date, number, site } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
 
@@ -136,10 +137,7 @@ export function InteractiveGraphic({
   return (
     <>
       <div className="interactive-chart">
-        <div className="chart-byline">
-          <span>Vibe Code Index · {indexDomain}</span>
-          <time dateTime={snapshot.day}>{date(snapshot.day)} UTC</time>
-        </div>
+        <ChartByline dateTime={snapshot.day} label={date(snapshot.day) + " UTC"} />
         <h3>{title}</h3>
         <p>
           {metric?.method ??
@@ -187,10 +185,7 @@ export function CatalogChart({
   return (
     <section id={id} aria-labelledby={id + "-heading"}>
       <div className="interactive-chart">
-        <div className="chart-byline">
-          <span>Vibe Code Index · {indexDomain}</span>
-          <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
-        </div>
+        <ChartByline dateTime={capture.observedAt} label={captureTime(capture.observedAt)} />
         <h3 id={id + "-heading"}>{label}</h3>
         <p>{catalogDescriptions[key]}</p>
         <p className="chart-coverage">

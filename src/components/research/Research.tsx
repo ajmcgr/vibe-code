@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChartShareIcons } from "./ChartShare";
+import { ChartByline } from "./ChartByline";
+import { vibeCodeWordmark } from "@/lib/brand";
 import { DatasetDownloads } from "./Shareable";
 import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
 import {
@@ -30,8 +32,9 @@ function shareImage(
   ctx.fillRect(0, 0, 1200, 630);
   ctx.fillStyle = "#315845";
   ctx.fillRect(0, 0, 1200, 9);
-  ctx.font = "bold 24px system-ui";
-  ctx.fillText("VIBE CODE INDEX", 64, 78);
+  ctx.fillStyle = "#111111";
+  ctx.font = "bold 36px Inter, system-ui";
+  ctx.fillText(vibeCodeWordmark, 64, 78);
   ctx.fillStyle = "#191917";
   ctx.font = "bold 58px system-ui";
   ctx.fillText(title, 64, 164, 1072);
@@ -218,6 +221,7 @@ export function GrowthChart({
     );
   return (
     <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
+      <ChartByline dateTime={lastPoint.day} label={date(lastPoint.day) + " UTC"} />
       <svg
         viewBox="0 0 640 204"
         role="group"

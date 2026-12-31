@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ShareIcons } from "@/components/SocialShare";
 import { DatasetDownloads } from "./Shareable";
 import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
 import {
@@ -151,7 +152,13 @@ export function Breakdown({ rows, total }: { rows: Snapshot["tools"]; total: num
   );
 }
 
-export function GrowthChart({ history }: { history: Snapshot[] }) {
+export function GrowthChart({
+  history,
+  sharePath = "/index",
+}: {
+  history: Snapshot[];
+  sharePath?: string | null;
+}) {
   const metric = "indexed";
   const [pickedDay, setPickedDay] = useState<string>();
   if (history.length < 2)
@@ -210,7 +217,16 @@ export function GrowthChart({ history }: { history: Snapshot[] }) {
       },
     );
   return (
-    <figure className="research-chart">
+    <figure className="research-chart scroll-mt-48 lg:scroll-mt-36" id="indexed-growth-chart">
+      {sharePath && (
+        <div className="mb-2 flex justify-end">
+          <ShareIcons
+            url={site + sharePath + "#indexed-growth-chart"}
+            text={title + " by month | Vibe Code Index"}
+            label={"Share " + title.toLowerCase() + " by month"}
+          />
+        </div>
+      )}
       <svg
         viewBox="0 0 640 204"
         role="group"
@@ -336,7 +352,12 @@ export function ReportContent({
         <p>Captured {date(frozen.day)} UTC.</p>
         <Metrics current={frozen} previous={previous} />
         {!preview && <DatasetDownloads snapshot={frozen} period={period} />}
-        {previous && <GrowthChart history={[previous, frozen]} />}
+        {previous && (
+          <GrowthChart
+            history={[previous, frozen]}
+            sharePath={preview ? null : "/index/reports/" + period}
+          />
+        )}
       </section>
       {edition.sections.map(
         (body, i) =>

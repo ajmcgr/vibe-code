@@ -86,25 +86,6 @@ export function InfographicCard({
               Share page <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
-          {expanded && (
-            <>
-              <a
-                className="research-button"
-                href={"https://x.com/intent/tweet?url=" + encodeURIComponent(pageUrl)}
-              >
-                Share on X
-              </a>
-              <a
-                className="research-button"
-                href={
-                  "https://www.linkedin.com/sharing/share-offsite/?url=" +
-                  encodeURIComponent(pageUrl)
-                }
-              >
-                LinkedIn
-              </a>
-            </>
-          )}
         </div>
         <p className="research-caption" role="status">
           {copied}

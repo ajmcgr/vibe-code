@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { ShareIcons } from "@/components/SocialShare";
 import {
   categoryGraphicRows,
   indexedCoverage,
   graphicTitle,
   catalogGraphicId,
   catalogSource,
+  infographicPath,
   type Graphic,
 } from "@/lib/research/infographics";
 import {
@@ -16,7 +18,7 @@ import {
   type CatalogInsights,
 } from "@/lib/research/catalog-data";
 import { definitions, indexSourceCredit, type Snapshot } from "@/lib/research/model";
-import { captureTime, date, indexDomain, number } from "@/lib/research/presentation";
+import { captureTime, date, indexDomain, number, site } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
 
@@ -89,6 +91,7 @@ export function InteractiveGraphic({
   snapshot: Snapshot;
   graphic: Graphic;
 }) {
+  const title = graphicTitle(graphic);
   const metric = graphic === "overview" || graphic === "categories" ? null : definitions[graphic];
   let content;
   if (graphic === "overview") {
@@ -119,7 +122,7 @@ export function InteractiveGraphic({
           ]
         : [
             { label: "Eligible sample", count: sample },
-            { label: graphicTitle(graphic), count: value ?? 0 },
+            { label: title, count: value ?? 0 },
           ];
     content = (
       <ClickableBars
@@ -135,7 +138,14 @@ export function InteractiveGraphic({
         <span>Vibe Code Index · {indexDomain}</span>
         <time dateTime={snapshot.day}>{date(snapshot.day)} UTC</time>
       </div>
-      <h3>{graphicTitle(graphic)}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <h3>{title}</h3>
+        <ShareIcons
+          url={site + infographicPath(snapshot.day, graphic)}
+          text={title + " | Vibe Code Index"}
+          label={"Share " + title}
+        />
+      </div>
       <p>
         {metric?.method ??
           (graphic === "overview"
@@ -178,7 +188,14 @@ export function CatalogChart({
         <span>Vibe Code Index · {indexDomain}</span>
         <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
       </div>
-      <h3 id={id + "-heading"}>{label}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-x-4">
+        <h3 id={id + "-heading"}>{label}</h3>
+        <ShareIcons
+          url={site + infographicPath(capture.day, catalogGraphicId(key))}
+          text={label + " | Vibe Code Index"}
+          label={"Share " + label}
+        />
+      </div>
       <p>{catalogDescriptions[key]}</p>
       <p className="chart-coverage">
         {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}

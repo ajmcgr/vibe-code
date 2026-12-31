@@ -297,6 +297,7 @@ export function GrowthChart({
         <ChartShareIcons
           title={title + " by month"}
           url={site + sharePath + "#indexed-growth-chart"}
+          downloadImage={download}
         />
       )}
     </figure>

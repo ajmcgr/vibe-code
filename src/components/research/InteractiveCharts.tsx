@@ -7,6 +7,7 @@ import {
   graphicTitle,
   catalogGraphicId,
   catalogSource,
+  dataPath,
   infographicPath,
   type Graphic,
 } from "@/lib/research/infographics";
@@ -149,7 +150,11 @@ export function InteractiveGraphic({
         {content}
         <p className="chart-source">Source: {metric?.source ?? indexSourceCredit}</p>
       </div>
-      <ChartShareIcons title={title} url={site + infographicPath(snapshot.day, graphic)} />
+      <ChartShareIcons
+        title={title}
+        url={site + infographicPath(snapshot.day, graphic)}
+        imagePath={dataPath({ day: snapshot.day, graphic, format: "png" })}
+      />
     </>
   );
 }
@@ -212,7 +217,11 @@ export function CatalogChart({
         )}
         <p className="chart-source">Source: {catalogSource(key)}</p>
       </div>
-      <ChartShareIcons title={label} url={site + infographicPath(capture.day, graphic)} />
+      <ChartShareIcons
+        title={label}
+        url={site + infographicPath(capture.day, graphic)}
+        imagePath={dataPath({ day: capture.day, graphic, format: "png" })}
+      />
     </section>
   );
 }

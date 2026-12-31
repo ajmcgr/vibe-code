@@ -35,7 +35,7 @@ function RedditIcon({ className }: { className?: string }) {
   );
 }
 
-const socialPlatforms = [
+export const socialPlatforms = [
   ["X", XIcon],
   ["Reddit", RedditIcon],
   ["LinkedIn", LinkedInIcon],

@@ -4,16 +4,19 @@ export function SiteHero({
   eyebrow,
   title,
   description,
+  topLine,
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  topLine?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="site-hero bg-background px-5">
       <div className="mx-auto w-full max-w-[720px]">
+        {topLine}
         <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
           {eyebrow}
         </p>

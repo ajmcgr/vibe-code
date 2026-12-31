@@ -73,16 +73,18 @@ function Home() {
             ecosystem changes over time. You can share any infographic or download the data.
           </p>
         </section>
-        {catalog && (
-          <section
-            className="research-section"
-            id="product-data"
-            aria-labelledby="product-data-heading"
-          >
-            <h2 id="product-data-heading">Explore product data</h2>
+        <section
+          className="research-section"
+          id="product-data"
+          aria-labelledby="product-data-heading"
+        >
+          <h2 id="product-data-heading">Explore product data</h2>
+          {catalog ? (
             <CatalogCharts capture={catalog} />
-          </section>
-        )}
+          ) : (
+            <p>Product data will appear after the first validated capture.</p>
+          )}
+        </section>
         <section
           className="research-section"
           id="infographics"

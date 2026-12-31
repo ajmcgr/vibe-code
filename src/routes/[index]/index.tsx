@@ -106,7 +106,6 @@ function Home() {
           )}
         </section>
         <section className="research-section" id="data" aria-labelledby="ecosystem">
-          <p className="research-kicker">Ecosystem data</p>
           <h2 id="ecosystem">Ecosystem growth</h2>
           {latest ? (
             <>
@@ -127,7 +126,6 @@ function Home() {
           aria-labelledby="monthly-report-heading"
         >
           <div>
-            <p className="research-kicker">Monthly research</p>
             <h2 id="monthly-report-heading">The Monthly Vibe Code Report</h2>
             <p>
               {recent

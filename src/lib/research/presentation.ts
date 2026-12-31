@@ -1,5 +1,5 @@
-import { launchDimensions, type LaunchInsights } from "./launch-data";
-import { definitions, metrics, type Snapshot } from "./model";
+import { catalogDimensions, type CatalogInsights } from "./catalog-data";
+import { definitions, publicMetrics, usesCombinedSample, type Snapshot } from "./model";
 
 export const site = "https://vibecodebook.org";
 export const number = new Intl.NumberFormat("en");
@@ -10,6 +10,14 @@ export const date = (value: string) =>
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(value));
+
+export const captureTime = (value: string) =>
+  date(value) +
+  " at " +
+  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(
+    new Date(value),
+  ) +
+  " UTC";
 
 export const periodName = (value: string) =>
   new Intl.DateTimeFormat("en", {
@@ -54,7 +62,11 @@ export function researchHead(
   };
 }
 
-export function dataRows(snapshot: Snapshot, launch?: LaunchInsights | null, printLimit?: number) {
+export function dataRows(
+  snapshot: Snapshot,
+  catalog?: CatalogInsights | null,
+  printLimit?: number,
+) {
   const rows: (string | number)[][] = [
     [
       "Metric",
@@ -67,14 +79,14 @@ export function dataRows(snapshot: Snapshot, launch?: LaunchInsights | null, pri
       "Limitations",
     ],
   ];
-  for (const metric of metrics) {
+  for (const metric of publicMetrics) {
     const value = snapshot.metrics[metric];
     if (value.value === null) continue;
     const d = definitions[metric];
     rows.push([
       d.title,
       value.value,
-      value.sample,
+      usesCombinedSample(metric) ? value.sample : "",
       snapshot.day,
       d.source,
       d.evidence,
@@ -103,27 +115,29 @@ export function dataRows(snapshot: Snapshot, launch?: LaunchInsights | null, pri
     rows.push([
       "Vibe Coded It launched products",
       snapshot.directories.vibeCodedIt,
-      snapshot.metrics.launched.value ?? "",
+      "",
       snapshot.day,
       "Vibe Coded It through Launch",
       "Observed",
       "Launched submissions tagged to the Vibe Coded It campaign.",
       "Included in Launch totals.",
     ]);
-  if (launch) {
-    for (const { key, label } of launchDimensions) {
-      const distribution = launch[key];
+  if (catalog) {
+    for (const { key, label } of catalogDimensions) {
+      const distribution = catalog[key];
       for (const row of distribution.rows.slice(0, printLimit)) {
         rows.push([
-          "Launch " + label + " / " + row.label,
+          label + " / " + row.label,
           row.count,
-          launch.products,
-          launch.observedAt,
-          "Launch public directory",
+          catalog.products,
+          catalog.observedAt,
+          key === "votes"
+            ? "Launch public vote totals"
+            : "Rocket and Launch, including Vibe Coded It",
           key === "votes" ? "Public net votes" : "Attached labels",
           key === "votes"
             ? "All-time upvotes minus downvotes."
-            : "Distinct launched products listing this label.",
+            : "Distinct indexed products listing this label.",
           key === "votes"
             ? "Only products with positive net votes are ranked."
             : printLimit
@@ -138,13 +152,13 @@ export function dataRows(snapshot: Snapshot, launch?: LaunchInsights | null, pri
   return rows;
 }
 
-export function csv(snapshot: Snapshot, launch?: LaunchInsights | null) {
+export function csv(snapshot: Snapshot, catalog?: CatalogInsights | null) {
   const cell = (value: string | number) => {
     const literal = typeof value === "string" && /^[\s]*[=+@-]/.test(value) ? "'" + value : value;
     return '"' + String(literal).replaceAll('"', '""') + '"';
   };
   return (
-    dataRows(snapshot, launch)
+    dataRows(snapshot, catalog)
       .map((row) => row.map(cell).join(","))
       .join("\r\n") + "\r\n"
   );

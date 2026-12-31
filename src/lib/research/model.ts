@@ -119,6 +119,15 @@ export const definitions = {
 
 export type Metric = keyof typeof definitions;
 export const metrics = Object.keys(definitions) as Metric[];
+export const publicMetrics = [
+  "indexed",
+  "claimed",
+  "domainVerified",
+  "forSale",
+  "aiVerified",
+] as const;
+export const usesCombinedSample = (metric: Metric) =>
+  metric === "indexed" || metric === "aiVerified";
 const count = z.number().int().nonnegative();
 const metricValue = z.object({ value: count.nullable(), sample: count });
 const breakdown = z.array(z.object({ label: z.string().max(60), count }));

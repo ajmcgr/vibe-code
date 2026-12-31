@@ -1,19 +1,20 @@
 import { z } from "zod";
+import { groupProducts } from "./aggregate";
 
-export const launchDimensions = [
+export const catalogDimensions = [
   { key: "technology", label: "Tech", title: "Technologies used" },
   { key: "tags", label: "Tags", title: "Most frequent product tags" },
   { key: "languages", label: "Languages", title: "Product languages" },
-  { key: "categories", label: "Categories", title: "Launch categories" },
+  { key: "categories", label: "Categories", title: "Product categories" },
   { key: "platforms", label: "Platforms", title: "Supported platforms" },
-  { key: "votes", label: "Most upvoted", title: "Most upvoted on Launch" },
+  { key: "votes", label: "Most upvoted", title: "Most upvoted products" },
 ] as const;
 
 const count = z.number().int().nonnegative();
 const item = z.object({ label: z.string().min(1).max(140), count });
 const distribution = z.object({ covered: count, labels: count, rows: z.array(item).max(20_000) });
 const ranked = item.extend({ slug: z.string().min(1).max(180) });
-export const launchInsights = z.object({
+export const catalogInsights = z.object({
   day: z.string().date(),
   observedAt: z.string().datetime({ offset: true }),
   products: count,
@@ -24,9 +25,10 @@ export const launchInsights = z.object({
   platforms: distribution,
   votes: z.object({ covered: count, rows: z.array(ranked).max(50) }),
 });
-export type LaunchInsights = z.infer<typeof launchInsights>;
+export type CatalogInsights = z.infer<typeof catalogInsights>;
 
-export type LaunchRow = {
+export type CatalogRow = {
+  url: string | null;
   name: string;
   slug: string;
   technology: string[];
@@ -45,18 +47,27 @@ const platformNames: Record<string, string> = {
   macos: "macOS",
   windows: "Windows",
   hardware: "Hardware",
+  linux: "Linux",
 };
 
-export function aggregateLaunch(rows: LaunchRow[], observedAt: string): LaunchInsights {
+export function aggregateCatalog(
+  launch: CatalogRow[],
+  rocket: CatalogRow[],
+  observedAt: string,
+): CatalogInsights {
+  const { groups } = groupProducts([
+    { source: "Launch", products: launch },
+    { source: "Rocket", products: rocket },
+  ]);
   const makeDistribution = (
     key: "technology" | "tags" | "languages" | "categories" | "platforms",
   ) => {
     const counts = new Map<string, { label: string; count: number }>();
     let covered = 0;
-    for (const row of rows) {
+    for (const group of groups) {
       const unique = new Map<string, string>();
-      for (const value of row[key]) {
-        const label = value.trim();
+      for (const value of group.flatMap((record) => record[key])) {
+        const label = (key === "tags" ? value.trim().replace(/^#+/, "") : value.trim()).trim();
         if (!label || label.length > 140) continue;
         const lower = label.toLowerCase();
         let display = label;
@@ -87,11 +98,11 @@ export function aggregateLaunch(rows: LaunchRow[], observedAt: string): LaunchIn
     );
     return { covered, labels: order.length, rows: order.slice(0, 20_000) };
   };
-  const votes = rows.filter((row) => row.netVotes !== null);
-  return launchInsights.parse({
+  const votes = launch.filter((row) => row.netVotes !== null);
+  return catalogInsights.parse({
     day: observedAt.slice(0, 10),
     observedAt,
-    products: rows.length,
+    products: groups.length,
     technology: makeDistribution("technology"),
     tags: makeDistribution("tags"),
     languages: makeDistribution("languages"),

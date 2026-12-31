@@ -12,8 +12,6 @@ const directories = [
     width: 1920,
     height: 671,
     description: "Discoverable apps, app ownership verification and public sale listings.",
-    count: (snapshot: Snapshot) => snapshot.metrics.discoverable.value,
-    unit: "discoverable apps",
   },
   {
     name: "Launch",
@@ -22,8 +20,6 @@ const directories = [
     width: 1920,
     height: 573,
     description: "Public product launches and founder submissions.",
-    count: (snapshot: Snapshot) => snapshot.metrics.launched.value,
-    unit: "launched products",
   },
   {
     name: "Vibe Coded It",
@@ -47,7 +43,7 @@ export function Directories({ snapshot }: { snapshot: Snapshot | null }) {
       </p>
       <ul className="directory-grid">
         {directories.map((directory) => {
-          const count = snapshot ? directory.count(snapshot) : null;
+          const count = snapshot && "count" in directory ? directory.count(snapshot) : null;
           return (
             <li className="directory-entry" key={directory.name}>
               <a href={directory.url} className="directory-logo" aria-label={directory.name}>
@@ -62,7 +58,7 @@ export function Directories({ snapshot }: { snapshot: Snapshot | null }) {
               <p>{directory.description}</p>
               {count !== null && (
                 <p className="directory-count">
-                  {number.format(count)} {directory.unit}
+                  {number.format(count)} launches included in Launch
                 </p>
               )}
             </li>

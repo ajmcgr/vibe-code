@@ -1,7 +1,5 @@
 import { type Feed, type Snapshot, type Source } from "./model";
 
-type Product = Feed["products"][number];
-
 export function matchUrl(raw: string | null): string | null {
   if (!raw) return null;
   try {
@@ -28,29 +26,20 @@ export function matchUrl(raw: string | null): string | null {
   }
 }
 
-export function aggregate(launch: Feed, rocket: Feed, now: Date, last?: Snapshot): Snapshot {
-  const capturedAt = now.toISOString();
-  if (launch.source !== "Launch" || rocket.source !== "Rocket")
-    throw new Error("Incorrect source attribution");
-  for (const data of [launch, rocket]) {
-    const age = now.getTime() - Date.parse(data.observedAt);
-    if (age < -300_000 || age > 12 * 3_600_000) throw new Error(data.source + " feed is stale");
-    const sourceMetric = data.source === "Launch" ? "launched" : "discoverable";
-    const lastValue = last?.metrics[sourceMetric].value;
-    if (lastValue && data.count < lastValue * 0.75)
-      throw new Error(data.source + " count fell more than 25%");
-  }
-
-  const groups: Product[][] = [];
-  const matches = new Map<string, Map<Source, Product[]>>();
-  for (const data of [launch, rocket]) {
+// Merge only a one-to-one root URL across directories; keep ambiguous records distinct.
+export function groupProducts<T extends { url: string | null }>(
+  sources: { source: Source; products: T[] }[],
+) {
+  const groups: T[][] = [];
+  const matches = new Map<string, Map<Source, T[]>>();
+  for (const data of sources) {
     for (const row of data.products) {
       const key = matchUrl(row.url);
       if (!key) {
         groups.push([row]);
         continue;
       }
-      const bySource = matches.get(key) ?? new Map<Source, Product[]>();
+      const bySource = matches.get(key) ?? new Map<Source, T[]>();
       const rows = bySource.get(data.source) ?? [];
       rows.push(row);
       bySource.set(data.source, rows);
@@ -72,6 +61,24 @@ export function aggregate(launch: Feed, rocket: Feed, now: Date, last?: Snapshot
       }
     }
   }
+
+  return { groups, ambiguous };
+}
+
+export function aggregate(launch: Feed, rocket: Feed, now: Date, last?: Snapshot): Snapshot {
+  const capturedAt = now.toISOString();
+  if (launch.source !== "Launch" || rocket.source !== "Rocket")
+    throw new Error("Incorrect source attribution");
+  for (const data of [launch, rocket]) {
+    const age = now.getTime() - Date.parse(data.observedAt);
+    if (age < -300_000 || age > 12 * 3_600_000) throw new Error(data.source + " feed is stale");
+    const sourceMetric = data.source === "Launch" ? "launched" : "discoverable";
+    const lastValue = last?.metrics[sourceMetric].value;
+    if (lastValue && data.count < lastValue * 0.75)
+      throw new Error(data.source + " count fell more than 25%");
+  }
+
+  const { groups, ambiguous } = groupProducts([launch, rocket]);
 
   const distribution = (field: "tools" | "categories", unknown: string) => {
     const counts = new Map<string, number>();

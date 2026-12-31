@@ -1,7 +1,7 @@
 import { renderGraphic, type Color, type GraphicSurface } from "./cover.server";
 import {
   categoryGraphicRows,
-  directoryOverlap,
+  indexedCoverage,
   graphicTitle,
   infographicDimensions,
   type Graphic,
@@ -15,7 +15,6 @@ const muted = [71, 85, 94] as const;
 const rule = [209, 217, 215] as const;
 const violet = [82, 58, 191] as const;
 const teal = [32, 114, 102] as const;
-const rust = [170, 75, 48] as const;
 const blueGrey = [134, 156, 172] as const;
 const left = 70;
 const right = 1130;
@@ -78,47 +77,23 @@ function bars(
 }
 
 function overview(surface: GraphicSurface, snapshot: Snapshot) {
-  const overlap = directoryOverlap(snapshot);
-  if (!overlap || !overlap.indexed) {
-    bars(
-      surface,
-      [
-        {
-          label: "Indexed products",
-          count: snapshot.metrics.indexed.value ?? 0,
-          color: violet,
-        },
-      ],
-      { top: 275, bottom: 440, x: 370 },
-    );
-    return;
-  }
-  const parts = [
-    { title: "Launch only", value: overlap.launchOnly, color: teal },
-    { title: "On both directories", value: overlap.shared, color: violet },
-    { title: "Rocket only", value: overlap.rocketOnly, color: rust },
-  ];
-  surface.text(number.format(overlap.indexed), left, 244, 1.52, ink);
+  const { total, classified } = indexedCoverage(snapshot);
+  bars(
+    surface,
+    [
+      { label: "Indexed products", count: total, color: violet },
+      { label: "With a mapped category", count: classified, color: teal },
+    ],
+    { top: 265, bottom: 530, x: 430 },
+  );
   surface.text(
-    "distinct indexed products",
-    left + 14 + surface.measure(number.format(overlap.indexed), 1.52),
-    292,
-    0.55,
+    "Counts combine public products across directories.",
+    left,
+    603,
+    0.51,
     muted,
     "regular",
   );
-  let cursor = left;
-  for (const part of parts) {
-    const width = Math.round((part.value / overlap.indexed) * totalWidth);
-    if (width > 0) surface.rect(cursor, 363, width, 68, part.color);
-    cursor += width;
-  }
-  parts.forEach(({ title, value, color }, i) => {
-    const x = left + i * 354;
-    surface.rect(x, 489, 22, 4, color);
-    surface.text(title, x, 503, 0.59, ink, "regular");
-    surface.text(number.format(value), x, 548, 0.85, ink);
-  });
 }
 
 function metricChart(
@@ -128,7 +103,6 @@ function metricChart(
 ) {
   const { value, sample } = snapshot.metrics[graphic];
   if (value === null) return;
-  const overlap = directoryOverlap(snapshot);
   if (graphic === "indexed") {
     bars(
       surface,
@@ -145,29 +119,6 @@ function metricChart(
       0.51,
       muted,
       "regular",
-    );
-    return;
-  }
-  if (overlap && (graphic === "launched" || graphic === "discoverable")) {
-    const launch = graphic === "launched";
-    bars(
-      surface,
-      [
-        {
-          label: launch ? "On Launch only" : "On Rocket only",
-          count: launch ? overlap.launchOnly : overlap.rocketOnly,
-          color: launch ? teal : rust,
-        },
-        { label: "On both directories", count: overlap.shared, color: violet },
-      ],
-      { top: 282, bottom: 530, x: 395 },
-    );
-    surface.text(
-      `${number.format(value)} ${launch ? "launched products in total" : "discoverable apps in total"}`,
-      left,
-      212,
-      0.85,
-      ink,
     );
     return;
   }
@@ -220,7 +171,7 @@ export function infographic(snapshot: Snapshot, graphic: Graphic) {
     text(graphicTitle(graphic), left, 119, 1.12, ink);
     const subtitle =
       graphic === "overview"
-        ? "Cross-listed products are counted once."
+        ? "Distinct products across all directories, counted once."
         : graphic === "categories"
           ? "Distinct indexed products assigned to each category"
           : definitions[graphic].method;

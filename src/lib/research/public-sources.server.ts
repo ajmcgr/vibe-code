@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { aggregateLaunch } from "./launch-data";
+import { aggregateCatalog, type CatalogRow } from "./catalog-data";
 import { category, feed, type Feed, type Source } from "./model";
 
 const catalog = {
@@ -216,7 +216,7 @@ export function sourceConfigured(source: Source) {
   return url || token ? Boolean(url && token) : Boolean(process.env[prefix + "_PUBLISHABLE"]);
 }
 
-const launchDetail = launched.omit({ domain_url: true }).extend({
+const launchDetail = launched.extend({
   name: z.string(),
   slug: z.string(),
   platforms: z.array(z.string()).nullable(),
@@ -231,43 +231,97 @@ const launchDetail = launched.omit({ domain_url: true }).extend({
     .nullable(),
 });
 
-export async function publicLaunchInsights(key: string, request = fetch) {
-  if (!/^sb_publishable_[\w-]+$/.test(key)) throw new Error("Launch requires a publishable key");
+const rocketDetail = z.object({
+  id,
+  website_url: z.string().nullable(),
+  name: z.string(),
+  slug: z.string().nullable(),
+  categories: z.array(z.string()).nullable(),
+  tags: z.array(z.string()).nullable(),
+  platforms: z.array(z.string()).nullable(),
+});
+const rocketSubmission = z.object({
+  app_id: id,
+  technology: z.array(z.string()).nullable(),
+  languages: z.array(z.string()).nullable(),
+});
+
+export async function publicCatalogInsights(launchKey: string, rocketKey: string, request = fetch) {
+  if (![launchKey, rocketKey].every((key) => /^sb_publishable_[\w-]+$/.test(key)))
+    throw new Error("Public directory reads require publishable keys");
   const observedAt = new Date().toISOString();
-  const detail =
-    "id,name,slug,platforms,languages,product_category_map(product_categories(name)),product_stack_map(stack_items(name)),product_tag_map(product_tags(name)),product_vote_counts(net_votes)";
-  const rows = await scan(
-    "Launch",
-    key,
-    "public_products",
-    detail,
-    { status: "eq.launched" },
-    launchDetail,
-    ({ id }) => id,
-    "id",
-    request,
-  );
-  return aggregateLaunch(
-    rows.map((row) => ({
+  const launchFields =
+    "id,domain_url,name,slug,platforms,languages,product_category_map(product_categories(name)),product_stack_map(stack_items(name)),product_tag_map(product_tags(name)),product_vote_counts(net_votes)";
+  const [launch, rocket, submissions] = await Promise.all([
+    scan(
+      "Launch",
+      launchKey,
+      "public_products",
+      launchFields,
+      { status: "eq.launched" },
+      launchDetail,
+      ({ id }) => id,
+      "id",
+      request,
+    ),
+    scan(
+      "Rocket",
+      rocketKey,
+      "public_discoverable_apps",
+      "id,website_url,name,slug,categories,tags,platforms",
+      {},
+      rocketDetail,
+      ({ id }) => id,
+      "id",
+      request,
+    ),
+    scan(
+      "Rocket",
+      rocketKey,
+      "public_app_submission_details",
+      "app_id,technology:details->stack,languages:details->languages",
+      {},
+      rocketSubmission,
+      ({ app_id }) => app_id,
+      "app_id",
+      request,
+    ),
+  ]);
+  const byApp = new Map(submissions.map((row) => [row.app_id, row]));
+  const launchRows: CatalogRow[] = launch.map((row) => ({
+    url: root(row.domain_url),
+    name: row.name,
+    slug: row.slug,
+    platforms: row.platforms ?? [],
+    languages: row.languages ?? [],
+    technology: row.product_stack_map.flatMap(({ stack_items }) =>
+      stack_items ? [stack_items.name] : [],
+    ),
+    tags: row.product_tag_map.flatMap(({ product_tags }) =>
+      product_tags ? [product_tags.name] : [],
+    ),
+    categories: row.product_category_map.flatMap(({ product_categories }) =>
+      product_categories ? [product_categories.name] : [],
+    ),
+    netVotes:
+      (Array.isArray(row.product_vote_counts)
+        ? row.product_vote_counts[0]
+        : row.product_vote_counts
+      )?.net_votes ?? null,
+  }));
+  const rocketRows: CatalogRow[] = rocket.map((row) => {
+    const submission = byApp.get(row.id);
+    return {
+      url: root(row.website_url),
       name: row.name,
-      slug: row.slug,
+      slug: row.slug ?? "",
+      categories: row.categories ?? [],
+      tags: row.tags ?? [],
       platforms: row.platforms ?? [],
-      languages: row.languages ?? [],
-      technology: row.product_stack_map.flatMap(({ stack_items }) =>
-        stack_items ? [stack_items.name] : [],
-      ),
-      tags: row.product_tag_map.flatMap(({ product_tags }) =>
-        product_tags ? [product_tags.name] : [],
-      ),
-      categories: row.product_category_map.flatMap(({ product_categories }) =>
-        product_categories ? [product_categories.name] : [],
-      ),
-      netVotes:
-        (Array.isArray(row.product_vote_counts)
-          ? row.product_vote_counts[0]
-          : row.product_vote_counts
-        )?.net_votes ?? null,
-    })),
-    observedAt,
-  );
+      technology: submission?.technology ?? [],
+      languages: submission?.languages ?? [],
+      netVotes: null,
+    };
+  });
+  return aggregateCatalog(launchRows, rocketRows, observedAt);
 }

@@ -584,3 +584,18 @@
   padding: 0.35rem 0.65rem;
   border-radius: 0.25rem;
 }
+.vote-ranking {
+  margin-block: 1.2rem;
+}
+.vote-ranking li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.45rem 1.25rem;
+  padding: 0.65rem 0.35rem;
+  border-bottom: 1px solid var(--chart-line);
+}
+.vote-ranking strong {
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+}

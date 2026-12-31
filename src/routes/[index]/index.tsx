@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { LaunchExplorer } from "@/components/research/InteractiveCharts";
+import { CatalogExplorer } from "@/components/research/InteractiveCharts";
 import { Directories, joinIndex } from "@/components/research/Directories";
 import { DatasetDownloads, IndexInfographics } from "@/components/research/Shareable";
 import { NewsletterForm } from "@/components/NewsletterForm";
@@ -8,7 +8,7 @@ import { Breakdown, GrowthChart, Metrics } from "@/components/research/Research"
 import { dataPath } from "@/lib/research/infographics";
 import { loadResearch } from "@/lib/research/public.functions";
 import { categoryGrowth } from "@/lib/research/model";
-import { date, number, periodName, researchHead } from "@/lib/research/presentation";
+import { captureTime, date, number, periodName, researchHead } from "@/lib/research/presentation";
 
 export const Route = createFileRoute("/index/")({
   loader: () => loadResearch(),
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/index/")({
 });
 
 function Home() {
-  const { latest, monthEnd, recent, launch, unavailable, stale } = Route.useLoaderData();
+  const { latest, monthEnd, recent, catalog, unavailable, stale } = Route.useLoaderData();
   const currentMonthEnd = monthEnd.at(-1);
   const fastestCategories = categoryGrowth(currentMonthEnd, monthEnd.at(-2));
   const baseline = currentMonthEnd?.day === latest?.day ? (monthEnd.at(-2) ?? null) : null;
@@ -44,9 +44,9 @@ function Home() {
           <a className="research-button primary" href="#infographics">
             Explore infographics <ArrowDown size={16} aria-hidden="true" />
           </a>
-          {launch && (
-            <a className="research-button" href="#launch-data">
-              Explore Launch data <ArrowDown size={16} aria-hidden="true" />
+          {catalog && (
+            <a className="research-button" href="#product-data">
+              Explore product data <ArrowDown size={16} aria-hidden="true" />
             </a>
           )}
           <a className="research-button" href={joinIndex}>
@@ -57,7 +57,7 @@ function Home() {
           {latest ? (
             <>
               Last successful capture{" "}
-              <time dateTime={latest.capturedAt}>{date(latest.capturedAt)} UTC</time>
+              <time dateTime={latest.capturedAt}>{captureTime(latest.capturedAt)}</time>
               {stale && " · Updates delayed. Showing the last validated capture."}
             </>
           ) : unavailable ? (
@@ -69,14 +69,14 @@ function Home() {
       </section>
 
       <div className="research-wrap">
-        {launch && (
+        {catalog && (
           <section
             className="research-section"
-            id="launch-data"
-            aria-labelledby="launch-data-heading"
+            id="product-data"
+            aria-labelledby="product-data-heading"
           >
-            <h2 id="launch-data-heading">Explore Launch data</h2>
-            <LaunchExplorer capture={launch} />
+            <h2 id="product-data-heading">Explore product data</h2>
+            <CatalogExplorer capture={catalog} />
           </section>
         )}
         <section

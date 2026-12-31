@@ -8,7 +8,7 @@ import {
   publicEnabled,
   readReports,
   readSnapshot,
-  recentLaunchInsights,
+  recentCatalogInsights,
   researchHome,
 } from "@/lib/research/store.server";
 
@@ -40,9 +40,9 @@ export const Route = createFileRoute("/index/data")({
               : (await researchHome()).latest;
         if (!snapshot) return new Response("No aggregate dataset available", { status: 404 });
 
-        const launch =
+        const catalog =
           format !== "png" && period === null && publicEnabled() && configured()
-            ? await recentLaunchInsights(snapshot.day).catch(() => null)
+            ? await recentCatalogInsights(snapshot.day).catch(() => null)
             : null;
         let content: string | Uint8Array<ArrayBuffer>;
         let suffix = "";
@@ -54,11 +54,11 @@ export const Route = createFileRoute("/index/data")({
           content = infographic(snapshot, graphic);
           suffix = "-" + graphic;
         } else if (format === "pdf") {
-          content = dataPdf(snapshot, launch);
+          content = dataPdf(snapshot, catalog);
         } else if (format === "xlsx") {
-          content = spreadsheet(snapshot, launch);
+          content = spreadsheet(snapshot, catalog);
         } else {
-          content = csv(snapshot, launch);
+          content = csv(snapshot, catalog);
         }
         const disposition =
           format === "png" && query.get("inline") === "1" ? "inline" : "attachment";

@@ -90,6 +90,6 @@ Public pages are SSR and indexed through `/sitemap.xml`. Drafts and administrati
 Reusing Alex avoids a separate Supabase project compute charge. Index traffic and storage count toward Alex’s current plan and quotas. Existing Lovable hosting and GitHub Actions may cover the initial volume within their allowances. The built-in public source adapters use the existing Launch and Rocket projects. [Supabase pricing](https://supabase.com/pricing)
 
 
-## Launch detail capture
+## Combined product catalogue
 
-Migration `002_launch_insights.sql` adds a separate date-stamped table in Alex. It uses the same restricted runtime identity and never changes frozen report snapshots. The built-in Launch adapter records searchable technology, tag, product-language, category and platform labels, plus the 50 most upvoted launched products by all-time net votes. Votes are public totals, with no voter records. Coverage is shown per view and a product can contribute to multiple labels. Each latest aggregate data export includes Launch details captured on the same UTC day when available.
+Migration `003_catalog_insights.sql` adds the combined catalogue capture to Alex under the same restricted runtime role. The earlier Launch-only captures remain stored. Public pages use the combined table. Technologies, tags, supported languages, categories, and platforms are pooled by deduplicated product before counting. Matched products contribute at most once to each label. Vibe Coded It submissions are already present through Launch. Net vote rankings use Launch’s available comparable public counts. Rocket’s observed vote-intelligence scores cite Launch, so they are not added a second time. The daily catalogue capture and the Index snapshot have independent recorded times.

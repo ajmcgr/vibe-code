@@ -5,7 +5,7 @@ import { comparison, feed, type Feed, type Source } from "@/lib/research/model";
 import { publicFeed } from "@/lib/research/public-sources.server";
 import { spreadsheet, dataPdf } from "@/lib/research/exports.server";
 import { infographic } from "@/lib/research/infographic.server";
-import { aggregateLaunch } from "@/lib/research/launch-data";
+import { aggregateCatalog, type CatalogRow } from "@/lib/research/catalog-data";
 import { csv } from "@/lib/research/presentation";
 
 vi.mock("@/lib/research/store.server", () => ({
@@ -218,43 +218,75 @@ describe("Research file exports", () => {
   });
 });
 
-describe("Launch detail capture", () => {
-  it("counts each label once per product and ranks positive public net votes", () => {
-    const capture = aggregateLaunch(
+describe("Combined catalog capture", () => {
+  const matched: CatalogRow = {
+    url: "https://example.com",
+    name: "Example",
+    slug: "example",
+    technology: ["React", "react"],
+    tags: ["Planning"],
+    languages: ["en", "EN"],
+    categories: ["Productivity"],
+    platforms: ["web", "Web"],
+    netVotes: 30,
+  };
+  it("unions labels by matched product and retains metadata for distinct products", () => {
+    const capture = aggregateCatalog(
       [
+        matched,
         {
-          name: "Example",
-          slug: "example",
-          technology: ["React", "react"],
-          tags: ["Planning"],
-          languages: ["en", "EN"],
-          categories: ["Productivity"],
-          platforms: ["web", "Web"],
-          netVotes: 30,
-        },
-        {
+          ...matched,
+          url: "https://unshared.example",
           name: "Second",
           slug: "second",
-          technology: ["React"],
-          tags: [],
           languages: [],
-          categories: ["Productivity"],
           platforms: ["ios"],
           netVotes: -1,
         },
       ],
+      [
+        {
+          ...matched,
+          url: "https://www.example.com",
+          technology: ["React", "Swift"],
+          tags: ["#planning"],
+          languages: ["en", "fr"],
+          platforms: ["Web"],
+          netVotes: null,
+        },
+        {
+          ...matched,
+          url: "https://other.example",
+          technology: ["Kotlin"],
+          tags: [],
+          platforms: ["web"],
+          netVotes: null,
+        },
+      ],
       "2026-12-31T12:00:00.000Z",
     );
-    expect(capture.technology).toMatchObject({ covered: 2, rows: [{ label: "React", count: 2 }] });
-    expect(capture.languages).toMatchObject({ covered: 1, rows: [{ label: "English", count: 1 }] });
+    expect(capture.products).toBe(3);
+    expect(capture.technology.rows).toEqual([
+      { label: "React", count: 2 },
+      { label: "Kotlin", count: 1 },
+      { label: "Swift", count: 1 },
+    ]);
+    expect(capture.languages.rows).toEqual([
+      { label: "English", count: 2 },
+      { label: "French", count: 1 },
+    ]);
+    expect(capture.tags.rows).toEqual([{ label: "Planning", count: 2 }]);
     expect(capture.platforms.rows).toEqual([
+      { label: "Web", count: 2 },
       { label: "iOS", count: 1 },
-      { label: "Web", count: 1 },
     ]);
     expect(capture.votes).toEqual({
       covered: 2,
       rows: [{ label: "Example", slug: "example", count: 30 }],
     });
-    expect(csv(aggregate(launch, rocket, now), capture)).toContain("Launch Tech / React");
+    const data = csv(aggregate(launch, rocket, now), capture);
+    expect(data).toContain("Tech / React");
+    expect(data).not.toContain('"Launch products"');
+    expect(data).not.toContain('"Discoverable apps"');
   });
 });

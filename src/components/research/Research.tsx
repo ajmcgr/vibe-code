@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { DatasetDownloads } from "./Shareable";
-import { dataPath, infographicPath } from "@/lib/research/infographics";
+import { dataPath, graphicFor, infographicPath } from "@/lib/research/infographics";
 import {
   comparison,
   definitions,
-  metrics,
+  publicMetrics,
+  usesCombinedSample,
   previousMonth,
   sectionNames,
-  type Metric,
   type Report,
   type Snapshot,
 } from "@/lib/research/model";
@@ -61,7 +61,7 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
   return (
     <>
       <div className="research-metrics">
-        {metrics.map((key) => {
+        {publicMetrics.map((key) => {
           const m = current.metrics[key];
           if (m.value === null) return null;
           const d = definitions[key];
@@ -96,7 +96,8 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
               </p>
               <p>{d.method}</p>
               <p>
-                {d.evidence} · {d.source} · n = {number.format(m.sample)}
+                {d.evidence} · {d.source}
+                {usesCombinedSample(key) ? " · n = " + number.format(m.sample) : ""}
               </p>
               <a className="research-text-link text-sm" href={citation}>
                 Definition and citation
@@ -105,15 +106,26 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
                 <button type="button" className="text-sm" onClick={copy}>
                   Copy statistic
                 </button>
-                <a className="research-text-link text-sm" href={infographicPath(current.day, key)}>
-                  Share infographic
-                </a>
-                <a
-                  className="research-text-link text-sm"
-                  href={dataPath({ day: current.day, graphic: key, format: "png" })}
-                >
-                  Download PNG
-                </a>
+                {graphicFor(key) && (
+                  <>
+                    <a
+                      className="research-text-link text-sm"
+                      href={infographicPath(current.day, graphicFor(key)!)}
+                    >
+                      Share infographic
+                    </a>
+                    <a
+                      className="research-text-link text-sm"
+                      href={dataPath({
+                        day: current.day,
+                        graphic: graphicFor(key)!,
+                        format: "png",
+                      })}
+                    >
+                      Download PNG
+                    </a>
+                  </>
+                )}
               </div>
             </article>
           );
@@ -150,7 +162,7 @@ export function Breakdown({ rows, total }: { rows: Snapshot["tools"]; total: num
 }
 
 export function GrowthChart({ history }: { history: Snapshot[] }) {
-  const [metric, setMetric] = useState<Metric>("indexed");
+  const metric = "indexed";
   const [pickedDay, setPickedDay] = useState<string>();
   if (history.length < 2)
     return (
@@ -209,14 +221,6 @@ export function GrowthChart({ history }: { history: Snapshot[] }) {
     );
   return (
     <figure className="research-chart">
-      <label>
-        Historical metric{" "}
-        <select value={metric} onChange={(event) => setMetric(event.target.value as Metric)}>
-          <option value="indexed">Indexed products</option>
-          <option value="launched">Launch products</option>
-          <option value="discoverable">Discoverable Rocket apps</option>
-        </select>
-      </label>
       <svg
         viewBox="0 0 640 204"
         role="group"

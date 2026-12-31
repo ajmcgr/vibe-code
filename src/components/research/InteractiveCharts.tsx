@@ -2,13 +2,13 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   categoryGraphicRows,
-  directoryOverlap,
+  indexedCoverage,
   graphicTitle,
   type Graphic,
 } from "@/lib/research/infographics";
-import { launchDimensions, type LaunchInsights } from "@/lib/research/launch-data";
+import { catalogDimensions, type CatalogInsights } from "@/lib/research/catalog-data";
 import { definitions, type Snapshot } from "@/lib/research/model";
-import { date, number } from "@/lib/research/presentation";
+import { captureTime, date, number } from "@/lib/research/presentation";
 
 type ChartRow = { label: string; count: number; slug?: string };
 
@@ -74,67 +74,6 @@ export function ClickableBars({
   );
 }
 
-function DirectoryChart({ snapshot }: { snapshot: Snapshot }) {
-  const [selection, setSelection] = useState(1);
-  const overlap = directoryOverlap(snapshot);
-  if (!overlap || !overlap.indexed) {
-    return (
-      <ClickableBars
-        rows={[{ label: "Indexed products", count: snapshot.metrics.indexed.value ?? 0 }]}
-      />
-    );
-  }
-  const rows = [
-    { label: "Launch only", count: overlap.launchOnly, color: "#207266" },
-    { label: "On both directories", count: overlap.shared, color: "#523abf" },
-    { label: "Rocket only", count: overlap.rocketOnly, color: "#aa4b30" },
-  ];
-  const selected = rows[selection] ?? rows[0]!;
-  return (
-    <>
-      <p className="chart-total">
-        <strong>{number.format(overlap.indexed)}</strong> distinct indexed products
-      </p>
-      <div className="chart-stack" aria-label="Directory coverage">
-        {rows.map(
-          (row, i) =>
-            row.count > 0 && (
-              <button
-                key={row.label}
-                type="button"
-                aria-label={row.label + ", " + number.format(row.count) + " products"}
-                aria-pressed={i === selection}
-                onClick={() => setSelection(i)}
-                style={{
-                  flexBasis: (row.count / overlap.indexed) * 100 + "%",
-                  backgroundColor: row.color,
-                }}
-              />
-            ),
-        )}
-      </div>
-      <ul className="chart-legend">
-        {rows.map((row, i) => (
-          <li key={row.label}>
-            <button type="button" onClick={() => setSelection(i)} aria-pressed={i === selection}>
-              <span className="chart-key" style={{ backgroundColor: row.color }} />
-              <span>{row.label}</span>
-              <strong>{number.format(row.count)}</strong>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="chart-note" aria-live="polite">
-        <strong>{selected.label}</strong>
-        <span>
-          {number.format(selected.count)} products · {shareOf(selected.count, overlap.indexed)} of
-          the Index
-        </span>
-      </p>
-    </>
-  );
-}
-
 export function InteractiveGraphic({
   snapshot,
   graphic,
@@ -143,10 +82,19 @@ export function InteractiveGraphic({
   graphic: Graphic;
 }) {
   const metric = graphic === "overview" || graphic === "categories" ? null : definitions[graphic];
-  const overlap = directoryOverlap(snapshot);
   let content;
-  if (graphic === "overview") content = <DirectoryChart snapshot={snapshot} />;
-  else if (graphic === "categories")
+  if (graphic === "overview") {
+    const { total, classified } = indexedCoverage(snapshot);
+    content = (
+      <ClickableBars
+        rows={[
+          { label: "Indexed products", count: total },
+          { label: "With a mapped category", count: classified },
+        ]}
+        sample={total}
+      />
+    );
+  } else if (graphic === "categories")
     content = (
       <ClickableBars
         rows={categoryGraphicRows(snapshot)}
@@ -161,18 +109,10 @@ export function InteractiveGraphic({
             { label: "Raw directory records", count: sample },
             { label: "Distinct indexed products", count: value ?? 0 },
           ]
-        : overlap && (graphic === "launched" || graphic === "discoverable")
-          ? [
-              {
-                label: graphic === "launched" ? "On Launch only" : "On Rocket only",
-                count: graphic === "launched" ? overlap.launchOnly : overlap.rocketOnly,
-              },
-              { label: "On both directories", count: overlap.shared },
-            ]
-          : [
-              { label: "Eligible sample", count: sample },
-              { label: graphicTitle(graphic), count: value ?? 0 },
-            ];
+        : [
+            { label: "Eligible sample", count: sample },
+            { label: graphicTitle(graphic), count: value ?? 0 },
+          ];
     content = (
       <ClickableBars
         rows={rows}
@@ -191,23 +131,23 @@ export function InteractiveGraphic({
       <p>
         {metric?.method ??
           (graphic === "overview"
-            ? "Cross-listed products are counted once."
+            ? "Distinct products across all directories, counted once."
             : "Distinct indexed products assigned to each category.")}
       </p>
       {content}
       <p className="chart-source">
-        Source: {metric?.source ?? "Rocket and Launch (including Vibe Coded It)"}
+        Source: {metric?.source ?? "Rocket and Launch, including Vibe Coded It"}
       </p>
     </div>
   );
 }
 
-export function LaunchExplorer({ capture }: { capture: LaunchInsights }) {
+export function CatalogExplorer({ capture }: { capture: CatalogInsights }) {
   const [dimension, setDimension] =
-    useState<(typeof launchDimensions)[number]["key"]>("technology");
+    useState<(typeof catalogDimensions)[number]["key"]>("technology");
   const [limit, setLimit] = useState(10);
   const [query, setQuery] = useState("");
-  const current = launchDimensions.find((item) => item.key === dimension)!;
+  const current = catalogDimensions.find((item) => item.key === dimension)!;
   const data = capture[dimension];
   const phrase = query.trim().toLowerCase();
   const matching = phrase
@@ -216,21 +156,23 @@ export function LaunchExplorer({ capture }: { capture: LaunchInsights }) {
   const shown = matching.slice(0, limit);
   const fallback = {
     technology:
-      "Technology labels attached to products on Launch. They do not verify how a product was built.",
-    tags: "Public tags attached to products on Launch.",
+      "Reported technologies associated with indexed products. A product can use several technologies.",
+    tags: "Public tags attached to indexed products.",
     languages: "Languages a product supports. These are not programming languages.",
-    categories: "Original Launch categories. Products can appear in multiple categories.",
+    categories:
+      "Source categories combined across indexed products. A product can appear in multiple categories.",
     platforms: "Platforms listed by the products, such as web, iOS and Android.",
-    votes: "All-time net votes on Launch, calculated as upvotes minus downvotes.",
+    votes:
+      "Ranked by available all-time public net votes. Launch provides the comparable vote totals.",
   };
   return (
     <div className="interactive-chart launch-explorer">
       <div className="chart-byline">
-        <span>Launch</span>
-        <time dateTime={capture.observedAt}>{date(capture.observedAt)} UTC</time>
+        <span>Vibe Code Index</span>
+        <time dateTime={capture.observedAt}>{captureTime(capture.observedAt)}</time>
       </div>
-      <nav className="chart-filters" aria-label="Launch data views">
-        {launchDimensions.map(({ key, label }) => (
+      <nav className="chart-filters" aria-label="Product data views">
+        {catalogDimensions.map(({ key, label }) => (
           <button
             key={key}
             type="button"
@@ -248,7 +190,7 @@ export function LaunchExplorer({ capture }: { capture: LaunchInsights }) {
       <h3>{current.title}</h3>
       <p>{fallback[dimension]}</p>
       <p className="chart-coverage">
-        {number.format(data.covered)} of {number.format(capture.products)} launched products have{" "}
+        {number.format(data.covered)} of {number.format(capture.products)} indexed products have{" "}
         {dimension === "votes" ? "a public vote total" : "a label in this view"}.
       </p>
       <label className="chart-search">
@@ -262,14 +204,26 @@ export function LaunchExplorer({ capture }: { capture: LaunchInsights }) {
           }}
         />
       </label>
-      <ClickableBars
-        key={dimension + ":" + phrase}
-        rows={shown}
-        measure={dimension === "votes" ? "net votes" : "products"}
-        {...(dimension === "votes"
-          ? {}
-          : { sample: capture.products, denominator: "Launch products" })}
-      />
+      {dimension === "votes" ? (
+        <ol className="vote-ranking" aria-label="Most upvoted products">
+          {capture.votes.rows
+            .filter((row) => !phrase || row.label.toLowerCase().includes(phrase))
+            .slice(0, limit)
+            .map((row) => (
+              <li key={row.slug}>
+                <a
+                  href={"https://trylaunch.ai/launch/" + encodeURIComponent(row.slug)}
+                  className="research-text-link"
+                >
+                  {row.label}
+                </a>
+                <strong>{number.format(row.count)} net votes</strong>
+              </li>
+            ))}
+        </ol>
+      ) : (
+        <ClickableBars key={dimension + ":" + phrase} rows={shown} sample={capture.products} />
+      )}
       <p className="chart-coverage">
         Showing {number.format(shown.length)} of {number.format(matching.length)}{" "}
         {dimension === "votes" ? "ranked products" : "labels"}.
@@ -285,9 +239,9 @@ export function LaunchExplorer({ capture }: { capture: LaunchInsights }) {
       )}
       <p className="chart-source">
         Source:{" "}
-        <a href="https://trylaunch.ai/tech" className="research-text-link">
-          Launch
-        </a>
+        {dimension === "votes"
+          ? "Launch public net votes"
+          : "Rocket and Launch, including Vibe Coded It"}
       </p>
     </div>
   );

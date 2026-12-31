@@ -1,7 +1,7 @@
 import { aggregate } from "./aggregate";
 import { feed, sources, type Source } from "./model";
-import { publicFeed, publicLaunchInsights } from "./public-sources.server";
-import { makeDraft, post, recentLaunchInsights, recentSnapshots } from "./store.server";
+import { publicFeed, publicCatalogInsights } from "./public-sources.server";
+import { makeDraft, post, recentCatalogInsights, recentSnapshots } from "./store.server";
 
 const maxFeedBytes = 32_000_000;
 
@@ -104,28 +104,29 @@ export async function ingest() {
       );
     }
     const launchKey = process.env["INDEX_LAUNCH_PUBLISHABLE"];
-    let launchInsightsFailed = false;
-    if (launchKey) {
+    const rocketKey = process.env["INDEX_ROCKET_PUBLISHABLE"];
+    let catalogInsightsFailed = false;
+    if (launchKey && rocketKey) {
       try {
-        if (!(await recentLaunchInsights(day))) {
-          const insights = await publicLaunchInsights(launchKey);
+        if (!(await recentCatalogInsights(day))) {
+          const insights = await publicCatalogInsights(launchKey, rocketKey);
           await post(
-            "index_launch_insights?on_conflict=day",
+            "index_catalog_insights?on_conflict=day",
             { day: insights.day, payload: insights },
             "resolution=ignore-duplicates",
           );
         }
       } catch {
-        console.error("Vibe Code Index: Launch directory insights capture failed");
-        launchInsightsFailed = true;
+        console.error("Vibe Code Index: Combined directory insights capture failed");
+        catalogInsightsFailed = true;
       }
     }
     const drafted = await makeDraft();
     const outcome = last?.day === day ? "duplicate" : "ready";
     await post("index_runs", {
       outcome,
-      detail: launchInsightsFailed
-        ? "Launch directory insights unavailable; previous capture retained"
+      detail: catalogInsightsFailed
+        ? "Combined directory insights unavailable; previous capture retained"
         : drafted
           ? "Monthly draft available"
           : "No prior month-end snapshot",

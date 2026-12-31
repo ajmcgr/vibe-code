@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { vibeCodeWordmark } from "@/lib/brand";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
@@ -99,9 +100,13 @@ export function BookHeader({
             <Link
               to="/index"
               activeOptions={{ exact: false, includeSearch: false }}
-              className={navLinkClass}
+              className={`${navLinkClass} gap-1.5`}
             >
               Index
+              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-red-700">
+                <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" />
+                new!
+              </span>
             </Link>
           </nav>
         </div>

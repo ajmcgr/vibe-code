@@ -20,7 +20,6 @@ function Archive() {
       <header className="research-hero">
         <p className="research-kicker">Report archive</p>
         <h1>The Monthly Vibe Code Report</h1>
-        <p className="research-deck">Research by Alex MacGregor.</p>
       </header>
       <section className="research-section">
         <h2>Published issues</h2>

@@ -4,8 +4,9 @@ import { NewsletterPopup } from "@/components/NewsletterPopup";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import alex from "@/assets/alex-macgregor-portrait.jpg.asset.json";
 import { BookHeader, DownloadButton, reviews } from "@/components/BookHeader";
+import { MobileSectionNavigation, SectionNavigation } from "@/components/SectionNavigation";
 import { useBookHeader } from "@/hooks/use-book-header";
-import { List, ChevronDown, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
 const SUB =
@@ -53,6 +54,8 @@ const CHAPTERS = [
   ["glossary", "Glossary", "↳"],
   ["about", "Author", "↳"],
 ] as const;
+
+const CHAPTER_NAV = CHAPTERS.map(([id, label, marker]) => ({ id, label, marker }));
 
 const SHARE_TEXT =
   "Vibe Coding Apps: From Idea to Launch and Beyond — a free 7-phase playbook for founders by Alex MacGregor";
@@ -185,34 +188,10 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <NewsletterPopup><NewsletterForm popup /></NewsletterPopup>
       <BookHeader book scrolled={scrolled} barRef={barRef}>
-        <details className={`mobile-chapters relative border-t lg:hidden ${scrolled ? "border-border" : "border-transparent"}`}>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-header-secondary">
-            <List className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 flex-1">{CHAPTERS.find(([id]) => id === active)?.[1] ?? "Contents"}</span>
-            <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </summary>
-          <nav aria-label="Mobile book chapters" className="absolute inset-x-0 top-full max-h-[60dvh] overflow-y-auto border-b border-border bg-background px-4 py-2">
-            {CHAPTERS.map(([id, label, number]) => (
-              <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); }} className={`flex min-h-11 items-center gap-3 border-b border-border px-2 text-sm last:border-0 ${active === id ? "bg-accent font-semibold text-foreground" : "text-muted-foreground"}`}>
-                <span className="w-5 shrink-0 text-center tabular-nums" aria-hidden="true">{number}</span>{label}
-              </a>
-            ))}
-          </nav>
-        </details>
+        <MobileSectionNavigation items={CHAPTER_NAV} active={active} label="Mobile book chapters" scrolled={scrolled} />
       </BookHeader>
 
-      <nav aria-label="Book chapters" className="fixed left-3 top-[calc(50%+3rem)] z-30 hidden max-h-[calc(100dvh-11rem)] w-32 -translate-y-1/2 overflow-y-auto rounded-lg border border-border bg-background/95 p-1.5 backdrop-blur lg:block">
-        <ol>
-          {CHAPTERS.map(([id, label, number]) => (
-            <li key={id}>
-              <a href={`#${id}`} title={label} aria-current={active === id ? "location" : undefined} className={`flex items-center gap-2 rounded-md px-2 py-2 text-xs transition-colors ${active === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
-                <span className="w-4 shrink-0 text-center tabular-nums" aria-hidden="true">{number}</span>
-                <span>{label}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <SectionNavigation items={CHAPTER_NAV} active={active} label="Book chapters" />
 
       <main id="top">
         <section className="book-hero flex items-center bg-background px-5 py-6 sm:py-8">

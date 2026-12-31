@@ -40,7 +40,7 @@ function SectionLink({
   } as const;
   const content = (
     <>
-      {item.marker && (
+      {(mobile || item.marker) && (
         <span
           className={`${mobile ? "w-5" : "w-4"} shrink-0 text-center tabular-nums`}
           aria-hidden="true"
@@ -98,7 +98,7 @@ export function MobileSectionNavigation({
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium text-header-secondary">
         <List className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          {items.find(({ id }) => id === active)?.label ?? fallback}
+          {fallback}
         </span>
         <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
       </summary>

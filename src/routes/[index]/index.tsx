@@ -8,7 +8,7 @@ import { SiteHero } from "@/components/SiteHero";
 import { GrowthChart, Metrics } from "@/components/research/Research";
 import { dataPath } from "@/lib/research/infographics";
 import { loadResearch } from "@/lib/research/public.functions";
-import { captureTime, periodName, researchHead } from "@/lib/research/presentation";
+import { date, periodName, researchHead } from "@/lib/research/presentation";
 
 export const Route = createFileRoute("/index/")({
   loader: () => loadResearch(),
@@ -53,8 +53,7 @@ function Home() {
         <p className="research-freshness">
           {latest ? (
             <>
-              Last updated{" "}
-              <time dateTime={latest.capturedAt}>{captureTime(latest.capturedAt)}</time>
+              Last updated <time dateTime={latest.capturedAt}>{date(latest.capturedAt)}</time>
               {stale && " · Updates delayed. Showing the last validated capture."}
             </>
           ) : unavailable ? (

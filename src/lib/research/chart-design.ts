@@ -9,7 +9,7 @@ export const chartColors = {
   bar: "#3d68ba",
   teal: "#207266",
   slate: "#526779",
-  hover: "#edebf6",
+  hover: "#e6e9ef",
 } as const;
 
 export const chartVariables = {

@@ -202,7 +202,7 @@ function Index() {
           topLine={
             <div className="mb-6 text-center">
               <span className="inline bg-highlighter box-decoration-clone px-2 py-1 text-sm font-medium leading-7 text-foreground sm:text-base">
-                #1 Vibe Coding Book applied thousands of indie makers -{" "}
+                #1 Vibe Coding Book read by thousands of indie makers -{" "}
                 <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-foreground/40 underline-offset-4 transition-colors hover:text-header hover:decoration-foreground">
                   reviews
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -74,14 +74,14 @@ export function BookHeader({
         style={{ transform: "scaleX(1)" }}
       />
       <header
-        className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
+        className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 sm:fixed sm:inset-x-0 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`flex w-full items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:pl-6 sm:pr-[clamp(2.5rem,4vw,4.5rem)] sm:transition-all sm:duration-300 sm:py-6`}
+          className={`flex w-full items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:pl-6 sm:pr-[clamp(2.5rem,4vw,4.5rem)] sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
         >
           <a
             href={book ? "#top" : "/"}
-            className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 sm:text-5xl md:text-8xl`}
+            className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
           >
             {vibeCodeWordmark.split(" ").map((word) => (
               <span key={word} className="block">
@@ -111,6 +111,9 @@ export function BookHeader({
         </div>
         {children}
       </header>
+      {/* Reserves the unscrolled header's height on desktop, where the
+          header is fixed so shrinking it on scroll never shifts the page. */}
+      <div className="header-spacer" aria-hidden="true" />
     </>
   );
 }

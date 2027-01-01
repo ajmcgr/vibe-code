@@ -200,6 +200,13 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters summary::-webkit-details-marker { display: none; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
+/* The header is fixed on desktop so its shrink-on-scroll does not move the
+   page; this reserves the unscrolled header's height at each breakpoint. */
+.header-spacer { display: none; }
+@media (min-width: 640px) { .header-spacer { display: block; height: 190px; } }
+@media (min-width: 768px) { .header-spacer { height: 286px; } }
+@media (min-width: 1024px) { .header-spacer { height: 241px; } }
+
 .site-hero {
   padding-block: clamp(2rem, 5svh, 3.5rem) clamp(3rem, 8svh, 5.25rem);
 }

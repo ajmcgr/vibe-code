@@ -75,7 +75,7 @@ const PHASES = [
 
 function PhaseTimeline() {
   return (
-    <nav aria-label="The 7 phases" className="mt-7">
+    <nav aria-label="The 7 phases" className="mt-10">
       <ol className="relative flex">
         <div className="absolute inset-x-0 top-12 h-px -translate-y-1/2 bg-border" aria-hidden="true" />
         {PHASES.map(([id, label, pos]) => (
@@ -143,7 +143,7 @@ function Index() {
           titleClassName="text-foreground"
           description={SUB}
           topLine={
-            <div className="mb-6 text-left">
+            <div className="mb-8 text-left">
               <span className="inline bg-highlighter box-decoration-clone px-2 py-1 text-sm font-medium leading-7 text-foreground sm:text-base">
                 #1 Vibe Coding Book read by thousands of indie makers -{" "}
                 <a href={reviews} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline decoration-foreground/40 underline-offset-4 transition-colors hover:text-header hover:decoration-foreground">
@@ -155,10 +155,10 @@ function Index() {
           }
         >
           <PhaseTimeline />
-          <p className="mt-7 text-2xl font-bold tracking-tight text-header sm:text-3xl">
+          <p className="mt-10 text-2xl font-bold tracking-tight text-header sm:text-3xl">
             Alex MacGregor
           </p>
-          <div className="hero-actions mt-10 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:items-center sm:justify-start sm:gap-4">
+          <div className="hero-actions mt-12 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:items-center sm:justify-start sm:gap-4">
             <DownloadButton location="hero" />
             <DownloadButton location="hero" format="epub" />
             <a href="#how-to-use" className="col-span-2 inline-flex min-h-11 items-center justify-center rounded-button border border-border px-4 py-3 font-medium transition-colors hover:bg-accent sm:px-6">

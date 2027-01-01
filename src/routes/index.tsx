@@ -155,6 +155,9 @@ function Index() {
           }
         >
           <PhaseTimeline />
+          <p className="mt-7 text-center text-lg font-bold tracking-tight text-header sm:text-xl">
+            Alex MacGregor
+          </p>
           <div className="hero-actions mt-10 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
             <DownloadButton location="hero" />
             <DownloadButton location="hero" format="epub" />

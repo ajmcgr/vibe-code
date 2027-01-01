@@ -24,11 +24,11 @@ export function SiteHero({
             {eyebrow}
           </p>
         )}
-        <h1 className={`mt-7 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl ${titleClassName ?? ""}`}>
+        <h1 className={`mt-4 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl ${titleClassName ?? ""}`}>
           {title}
         </h1>
         {description && (
-          <p className="mt-8 text-lg leading-relaxed text-muted-foreground md:text-xl">
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground md:text-xl">
             {description}
           </p>
         )}

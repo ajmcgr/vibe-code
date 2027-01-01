@@ -140,6 +140,7 @@ function Index() {
       <main id="top">
         <SiteHero
           title={TITLE}
+          titleClassName="text-foreground"
           description={SUB}
           topLine={
             <div className="mb-6 text-center">

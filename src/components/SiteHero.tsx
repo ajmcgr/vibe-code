@@ -6,12 +6,14 @@ export function SiteHero({
   description,
   topLine,
   children,
+  titleClassName,
 }: {
   eyebrow?: string;
   title: ReactNode;
   description: string;
   topLine?: ReactNode;
   children: ReactNode;
+  titleClassName?: string;
 }) {
   return (
     <section className="site-hero bg-background px-5">
@@ -22,7 +24,7 @@ export function SiteHero({
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
+        <h1 className={`mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl ${titleClassName ?? ""}`}>
           {title}
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-muted-foreground md:text-xl">

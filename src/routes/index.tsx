@@ -10,7 +10,7 @@ import { ShareIcons, shareLinks } from "@/components/SocialShare";
 import { useBookHeader } from "@/hooks/use-book-header";
 import { ExternalLink } from "lucide-react";
 
-const TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
+const TITLE = "From Idea to Launch and Beyond";
 const SUB =
   "A structured 7-phase path for early-stage founders to go from idea to market, build momentum, and keep growing.";
 const SITE = "https://vibecodebook.org";
@@ -60,7 +60,7 @@ const CHAPTERS = [
 const CHAPTER_NAV = CHAPTERS.map(([id, label, marker]) => ({ id, label, marker }));
 
 const SHARE_TEXT =
-  "Vibe Coding Apps: From Idea to Launch and Beyond — a free 7-phase playbook for founders by Alex MacGregor";
+  "From Idea to Launch and Beyond — a free 7-phase playbook for founders by Alex MacGregor";
 
 const PHASES = [
   ["idea", "Idea", "top"],

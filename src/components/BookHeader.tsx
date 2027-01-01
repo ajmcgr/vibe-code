@@ -6,7 +6,7 @@ import bookEpub from "@/assets/vibe-coding-book.epub.asset.json";
 
 const PDF = bookPdf.url;
 const EPUB = bookEpub.url;
-const BOOK_TITLE = "Vibe Coding Apps: From Idea to Launch and Beyond";
+const BOOK_TITLE = "From Idea to Launch and Beyond";
 const navLinkClass =
   "inline-flex min-h-11 items-center text-base font-semibold text-foreground underline-offset-4 hover:underline aria-[current=page]:underline";
 const reviewsQuery = 'vibecodebook.org OR ("vibe code book" AND alexmacgregor)';

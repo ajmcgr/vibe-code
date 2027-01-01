@@ -157,14 +157,14 @@ function Index() {
           <PhaseTimeline />
           <a
             href="#about"
-            className="mt-10 flex items-center gap-3 text-2xl font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-3xl"
+            className="mt-10 flex items-center gap-2.5 text-xl font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-2xl"
           >
             <img
               src={alex.url}
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="h-9 w-9 shrink-0 rounded-button border border-border object-cover sm:h-11 sm:w-11"
+              className="h-7 w-7 shrink-0 rounded-button border border-border object-cover sm:h-9 sm:w-9"
             />
             By Alex MacGregor
           </a>

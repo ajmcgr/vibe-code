@@ -73,7 +73,7 @@ const PHASES = [
 
 function PhaseTimeline() {
   return (
-    <nav aria-label="The 7 phases" className="mt-10">
+    <nav aria-label="The 7 phases" className="mt-16">
       <ol className="relative flex">
         <div className="absolute inset-x-0 top-12 h-px -translate-y-1/2 bg-border" aria-hidden="true" />
         {PHASES.map(([id, label, pos]) => (

@@ -35,3 +35,4 @@ use the editor.
 - Reserve opening-header space with fixed responsive CSS values; do not use runtime header measurements for hero sizing, which can go stale and shift the hero off center.
 - Bundle and preload the reading font with optional display rather than a remote font stylesheet, preventing late text reflow on fresh loads.
 - Reuse the existing newsletter form in the avatar-led popup and author section; popup visibility is in-memory only so it needs no visitor storage.
+- Give every book image explicit width and height so in-page anchor jumps land on the right section; lazy images without reserved space shift the layout mid-scroll.

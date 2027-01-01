@@ -11,15 +11,17 @@ import cluely from "@/assets/playbook-cluely.jpg.asset.json";
 import ahrefs from "@/assets/playbook-ahrefs.jpg.asset.json";
 import loop from "@/assets/playbook-loop-diagram.jpg.asset.json";
 
-const images: Record<string, string> = {
-  "images/reddit.jpg": reddit.url,
-  "images/lovable.jpg": lovable.url,
-  "images/chatbase.jpg": chatbase.url,
-  "images/producthunt.jpg": producthunt.url,
-  "images/stripe-data.jpg": stripe.url,
-  "images/cluely.jpg": cluely.url,
-  "images/ahrefs.jpg": ahrefs.url,
-  "images/loop-diagram.jpg": loop.url,
+type BookImage = { url: string; width: number; height: number };
+
+const images: Record<string, BookImage> = {
+  "images/reddit.jpg": { url: reddit.url, width: 1640, height: 916 },
+  "images/lovable.jpg": { url: lovable.url, width: 1640, height: 886 },
+  "images/chatbase.jpg": { url: chatbase.url, width: 1640, height: 986 },
+  "images/producthunt.jpg": { url: producthunt.url, width: 1720, height: 1100 },
+  "images/stripe-data.jpg": { url: stripe.url, width: 1404, height: 1346 },
+  "images/cluely.jpg": { url: cluely.url, width: 682, height: 1480 },
+  "images/ahrefs.jpg": { url: ahrefs.url, width: 1640, height: 1220 },
+  "images/loop-diagram.jpg": { url: loop.url, width: 1244, height: 1244 },
 };
 
 const chapters = content.split(/^---\s*$/m).flatMap((chapter) => {
@@ -70,8 +72,16 @@ export function ExpandedPlaybook({ share }: { share: (id: string, title: string,
               h3: ({ children }) => <h4>{children}</h4>,
               table: ({ children }) => <div className="book-table"><table>{children}</table></div>,
               img: ({ src, alt }) => {
-                const url = src ? images[src] : undefined;
-                return url ? <img src={url} alt={alt ?? ""} loading="lazy" /> : null;
+                const image = src ? images[src] : undefined;
+                return image ? (
+                  <img
+                    src={image.url}
+                    alt={alt ?? ""}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                  />
+                ) : null;
               },
             }}
           >

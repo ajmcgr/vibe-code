@@ -156,7 +156,7 @@ function Index() {
         >
           <PhaseTimeline />
           <p className="mt-10 text-2xl font-bold tracking-tight text-header sm:text-3xl">
-            Alex MacGregor
+            By Alex MacGregor
           </p>
           <div className="hero-actions mt-12 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:items-center sm:justify-start sm:gap-4">
             <DownloadButton location="hero" />

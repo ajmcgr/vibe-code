@@ -77,11 +77,11 @@ export function BookHeader({
         className={`sticky top-0 z-40 border-b bg-background/90 backdrop-blur transition-colors duration-300 ${scrolled ? "border-border" : "border-transparent"}`}
       >
         <div
-          className={`flex w-full items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:pl-6 sm:pr-[clamp(2.5rem,4vw,4.5rem)] sm:transition-all sm:duration-300 ${scrolled ? "sm:py-3" : "sm:py-6"}`}
+          className={`flex w-full items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:pl-6 sm:pr-[clamp(2.5rem,4vw,4.5rem)] sm:transition-all sm:duration-300 sm:py-6`}
         >
           <a
             href={book ? "#top" : "/"}
-            className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
+            className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 sm:text-5xl md:text-8xl`}
           >
             {vibeCodeWordmark.split(" ").map((word) => (
               <span key={word} className="block">

@@ -97,17 +97,19 @@ export function BookHeader({
             >
               Book
             </Link>
-            <Link
-              to="/index"
-              activeOptions={{ exact: false, includeSearch: false }}
-              className={`${navLinkClass} gap-1.5`}
-            >
-              Index
-              <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-red-700">
-                <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" />
+            <span className="flex flex-col items-center leading-none">
+              <Link
+                to="/index"
+                activeOptions={{ exact: false, includeSearch: false }}
+                className={navLinkClass}
+              >
+                Index
+              </Link>
+              <span className="-mt-1 inline-flex items-center gap-0.5 text-[11px] font-semibold leading-none text-red-700">
+                <ArrowLeft aria-hidden="true" className="size-3 shrink-0" />
                 new!
               </span>
-            </Link>
+            </span>
           </nav>
         </div>
         {children}

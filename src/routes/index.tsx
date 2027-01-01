@@ -154,7 +154,7 @@ function Index() {
           <PhaseTimeline />
           <a
             href="#about"
-            className="mt-16 inline-block text-base font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-lg"
+            className="mt-16 inline-block text-lg font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-xl"
           >
             By Alex MacGregor
           </a>

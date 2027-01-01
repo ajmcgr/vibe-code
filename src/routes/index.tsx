@@ -11,6 +11,7 @@ import { useBookHeader } from "@/hooks/use-book-header";
 import { ExternalLink } from "lucide-react";
 
 const TITLE = "From Idea to Launch and Beyond";
+const SITE_TITLE = "Vibe Code — From Idea to Launch and Beyond";
 const SUB =
   "A structured 7-phase path for early-stage founders to go from idea to market, build momentum, and keep growing.";
 const SITE = "https://vibecodebook.org";
@@ -21,9 +22,9 @@ const SHARE_DESC =
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: TITLE },
+      { title: SITE_TITLE },
       { name: "description", content: SHARE_DESC },
-      { property: "og:title", content: TITLE },
+      { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SHARE_DESC },
       { property: "og:type", content: "article" },
       { property: "og:url", content: SITE },
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: TITLE },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
+      { name: "twitter:title", content: SITE_TITLE },
       { name: "twitter:description", content: SHARE_DESC },
       { name: "twitter:image", content: OG_IMAGE },
       { name: "twitter:creator", content: "@alexmacgregor__" },

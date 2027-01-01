@@ -83,7 +83,11 @@ export function BookHeader({
             href={book ? "#top" : "/"}
             className={`min-w-0 whitespace-nowrap text-2xl font-bold leading-none text-header sm:mr-auto sm:transition-all sm:duration-300 ${scrolled ? "sm:text-3xl" : "sm:text-5xl md:text-8xl"}`}
           >
-            {vibeCodeWordmark}
+            {vibeCodeWordmark.split(" ").map((word) => (
+              <span key={word} className="block">
+                {word}
+              </span>
+            ))}
           </a>
           <nav
             className="flex items-center gap-5 whitespace-nowrap sm:gap-7"

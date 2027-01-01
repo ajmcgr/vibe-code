@@ -154,15 +154,8 @@ function Index() {
           <PhaseTimeline />
           <a
             href="#about"
-            className="mt-10 flex items-center gap-2 text-base font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-lg"
+            className="mt-10 inline-block text-base font-bold tracking-tight text-header transition-opacity hover:opacity-80 sm:text-lg"
           >
-            <img
-              src={alex.url}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="h-5 w-5 shrink-0 rounded-button border border-border object-cover sm:h-6 sm:w-6"
-            />
             By Alex MacGregor
           </a>
           <div className="hero-actions mt-12 grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:flex sm:flex-wrap sm:items-center sm:justify-start sm:gap-4">

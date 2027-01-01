@@ -12,8 +12,6 @@ import { ExternalLink } from "lucide-react";
 
 const TITLE = "From Idea to Launch and Beyond";
 const SITE_TITLE = "Vibe Code — From Idea to Launch and Beyond";
-const SUB =
-  "A structured 7-phase path for early-stage founders to go from idea to market, build momentum, and keep growing.";
 const SITE = "https://vibecodebook.org";
 const OG_IMAGE = `${SITE}/og-cover.png`;
 const SHARE_DESC =
@@ -141,7 +139,6 @@ function Index() {
         <SiteHero
           title={TITLE}
           titleClassName="text-foreground"
-          description={SUB}
           topLine={
             <div className="mb-8 text-left">
               <span className="inline bg-highlighter box-decoration-clone px-2 py-1 text-sm font-medium leading-7 text-foreground sm:text-base">

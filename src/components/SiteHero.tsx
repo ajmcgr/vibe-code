@@ -10,7 +10,7 @@ export function SiteHero({
 }: {
   eyebrow?: string;
   title: ReactNode;
-  description: string;
+  description?: string;
   topLine?: ReactNode;
   children: ReactNode;
   titleClassName?: string;
@@ -27,9 +27,11 @@ export function SiteHero({
         <h1 className={`mt-7 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl ${titleClassName ?? ""}`}>
           {title}
         </h1>
-        <p className="mt-8 text-lg leading-relaxed text-muted-foreground md:text-xl">
-          {description}
-        </p>
+        {description && (
+          <p className="mt-8 text-lg leading-relaxed text-muted-foreground md:text-xl">
+            {description}
+          </p>
+        )}
         {children}
       </div>
     </section>

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUp } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { vibeCodeWordmark } from "@/lib/brand";
 import bookPdf from "@/assets/vibe-coding-book.pdf.asset.json";
@@ -97,19 +96,13 @@ export function BookHeader({
             >
               Book
             </Link>
-            <span className="flex flex-col items-center leading-none">
-              <Link
-                to="/index"
-                activeOptions={{ exact: false, includeSearch: false }}
-                className={navLinkClass}
-              >
-                Index
-              </Link>
-              <span className="-mt-1 inline-flex items-center gap-0.5 text-[11px] font-semibold leading-none text-red-700">
-                <ArrowUp aria-hidden="true" className="size-3 shrink-0" />
-                new!
-              </span>
-            </span>
+            <Link
+              to="/index"
+              activeOptions={{ exact: false, includeSearch: false }}
+              className={navLinkClass}
+            >
+              Index
+            </Link>
           </nav>
         </div>
         {children}

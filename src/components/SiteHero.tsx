@@ -7,6 +7,7 @@ export function SiteHero({
   topLine,
   children,
   titleClassName,
+  className,
 }: {
   eyebrow?: string;
   title: ReactNode;
@@ -14,9 +15,10 @@ export function SiteHero({
   topLine?: ReactNode;
   children: ReactNode;
   titleClassName?: string;
+  className?: string;
 }) {
   return (
-    <section className="site-hero bg-background px-5">
+    <section className={`site-hero bg-background px-5 ${className ?? ""}`}>
       <div className="mx-auto w-full max-w-[720px]">
         {topLine}
         {eyebrow && (

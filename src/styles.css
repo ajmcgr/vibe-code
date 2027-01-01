@@ -201,10 +201,10 @@ section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters summary::-webkit-details-marker { display: none; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
 .site-hero {
-  padding-block: clamp(3rem, 10svh, 6.5rem) clamp(3rem, 8svh, 5.25rem);
+  padding-block: clamp(2rem, 5svh, 3.5rem) clamp(3rem, 8svh, 5.25rem);
 }
 @media (max-width: 639px) {
-  .site-hero { padding-block: 3rem; }
+  .site-hero { padding-block: 2rem 3rem; }
   .hero-actions > span { display: flex; min-width: 0; }
   .hero-actions > span > a { width: 100%; justify-content: center; padding-inline: .75rem; }
   .book-content { font-size: 16px; overflow-wrap: anywhere; }

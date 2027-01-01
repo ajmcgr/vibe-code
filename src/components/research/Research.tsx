@@ -72,7 +72,7 @@ export function Metrics({ current, previous }: { current: Snapshot; previous: Sn
               <a className="research-text-link text-sm" href={citation}>
                 Definition and citation
               </a>
-              <div className="flex flex-wrap gap-x-3">
+              <div className="research-metric-actions flex flex-wrap gap-x-3">
                 <button type="button" className="text-sm" onClick={copy}>
                   Copy statistic
                 </button>

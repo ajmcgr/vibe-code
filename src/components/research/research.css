@@ -186,6 +186,11 @@
 .research-index .research-metric {
   border-top: 0;
 }
+.research-index .research-metric-actions {
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: 0.25rem;
+}
 .research-metric strong {
   display: block;
   margin: 0.1rem 0;

@@ -137,7 +137,6 @@ function Index() {
 
       <main id="top">
         <SiteHero
-          className="site-hero--tall"
           title={TITLE}
           titleClassName="text-foreground"
           topLine={

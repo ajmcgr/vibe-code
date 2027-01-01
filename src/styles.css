@@ -202,19 +202,14 @@ section[id] { scroll-margin-top: 9rem; }
 .mobile-chapters[open] summary > svg:last-child { transform: rotate(180deg); }
 /* The header is fixed on desktop so its shrink-on-scroll does not move the
    page; this reserves the unscrolled header's height at each breakpoint. */
-:root { --header-h: 118px; }
-@media (min-width: 640px) { :root { --header-h: 190px; } }
-@media (min-width: 768px) { :root { --header-h: 238px; } }
-@media (min-width: 1024px) { :root { --header-h: 193px; } }
-
 .header-spacer { display: none; }
-@media (min-width: 640px) { .header-spacer { display: block; height: var(--header-h); } }
+@media (min-width: 640px) { .header-spacer { display: block; height: 190px; } }
+@media (min-width: 768px) { .header-spacer { height: 238px; } }
+@media (min-width: 1024px) { .header-spacer { height: 193px; } }
 
 .site-hero {
   padding-block: clamp(0.5rem, 1.5svh, 1rem) clamp(3rem, 8svh, 5.25rem);
 }
-/* Fills the first screen so the chapter below starts under the fold. */
-.site-hero--tall { min-height: calc(100svh - var(--header-h)); }
 @media (max-width: 639px) {
   .site-hero { padding-block: 0.75rem 3rem; }
   .hero-actions > span { display: flex; min-width: 0; }

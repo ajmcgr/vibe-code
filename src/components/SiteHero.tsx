@@ -7,7 +7,7 @@ export function SiteHero({
   topLine,
   children,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   description: string;
   topLine?: ReactNode;
@@ -17,9 +17,11 @@ export function SiteHero({
     <section className="site-hero bg-background px-5">
       <div className="mx-auto w-full max-w-[720px]">
         {topLine}
-        <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
-          {eyebrow}
-        </p>
+        {eyebrow && (
+          <p className="text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
+            {eyebrow}
+          </p>
+        )}
         <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
           {title}
         </h1>

@@ -138,7 +138,6 @@ function Index() {
 
       <main id="top">
         <SiteHero
-          eyebrow="Founder playbook"
           title={TITLE}
           description={SUB}
           topLine={
